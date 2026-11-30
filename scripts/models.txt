@@ -1,0 +1,2 @@
+qwen3:4b-instruct-2507-q4_K_M
+kev:0.8b-q8_0

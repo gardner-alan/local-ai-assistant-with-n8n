@@ -1,0 +1,234 @@
+:root {
+    --ink: #222939;
+    --ink-light: #4b5266;
+    --paper: #fffaf0;
+    --pink: #ff749f;
+    --blue: #9bcdf2;
+    --mint: #b7e6d7;
+    --yellow: #ffe58c;
+    --purple: #c09cf7;
+    --purple-light: #dcc8fb;
+
+    --focus: #6842ba;
+    --line: #22293933;
+    --gap: 24px;
+}
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: system-ui, sans-serif;
+}
+button,
+select,
+input {
+    font: inherit;
+    color: inherit;
+}
+button,
+select {
+    background: #fffaf0;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    padding: 9px 15px;
+    cursor: pointer;
+    min-height: 44px;
+}
+button:hover {
+    background: var(--yellow);
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+summary:focus-visible,
+a:focus-visible {
+    outline: 4px solid #7657e8;
+    outline-offset: 4px;
+}
+button[aria-pressed="true"] {
+    background: var(--ink);
+    color: white;
+}
+a {
+    color: inherit;
+}
+.brand {
+    font-weight: 900;
+    margin-right: auto;
+}
+.reveal {
+    font-family: inherit;
+    color: var(--ink);
+    font-size: 28px;
+}
+.reveal .slides {
+    text-align: left;
+}
+.reveal .slides > section {
+    padding: 28px 42px;
+}
+.reveal h1 {
+    font-size: 70px;
+    font-weight: 900;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    margin: 20px 0 24px;
+    max-width: 1040px;
+}
+.reveal #welcome h1 {
+    font-size: 88px;
+    max-width: 1000px;
+}
+.body {
+    font-size: 30px;
+    line-height: 1.35;
+    max-width: 940px;
+    margin: 0 0 24px;
+}
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.cards li {
+    padding: 22px 24px;
+    border: 2px solid var(--ink);
+    border-radius: 18px;
+    background: #fffdf7;
+    font-size: 27px;
+    line-height: 1.25;
+}
+.cards .number {
+    display: block;
+    font-size: 15px;
+    letter-spacing: 2px;
+    font-weight: 800;
+    color: #665b82;
+    margin-bottom: 12px;
+}
+.flow .cards {
+    display: flex;
+    align-items: stretch;
+}
+.flow .cards li {
+    flex: 1;
+    position: relative;
+    font-size: 25px;
+}
+.sticker {
+    display: inline-block;
+    background: var(--pink);
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    padding: 14px 24px;
+    font-size: 22px;
+    font-weight: 800;
+    transform: rotate(-3deg);
+    margin: 30px 0;
+}
+.title .body {
+    font-size: 34px;
+    max-width: 850px;
+}
+.break h1 {
+    font-size: 88px;
+}
+[hidden] {
+    display: none !important;
+}
+::selection {
+    background: var(--pink);
+    color: var(--ink);
+}
+a {
+    text-underline-offset: 4px;
+}
+input {
+    caret-color: var(--focus);
+}
+.reveal h1,
+.brand {
+    font-family:
+        Space Grotesk,
+        system-ui,
+        sans-serif;
+    font-weight: 700;
+    text-wrap: balance;
+}
+.reveal .slides > section {
+    padding-top: 48px;
+}
+.reveal h1 {
+    margin: 0 0 36px;
+}
+.reveal .body {
+    margin-bottom: 36px;
+}
+.reveal .title .body {
+    max-width: 900px;
+}
+.cards li {
+    border: 1px solid var(--line);
+    box-shadow: none;
+    border-radius: 16px;
+}
+.normal .cards,
+.checkpoint .cards,
+.title .cards {
+    grid-template-columns: 1fr;
+    gap: 0;
+}
+.normal .cards li,
+.checkpoint .cards li,
+.title .cards li {
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    padding: 18px 0;
+    font-size: 30px;
+}
+.cards .number {
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+}
+.sticker {
+    transform: none;
+    border: 0;
+    border-radius: 6px;
+    margin-top: 20px;
+}
+
+em {
+  font-style: italic;
+  position: relative;
+  display: inline-block;
+  margin: .4em 0.1em .2em 0.1em;
+  padding: 0.05em 0.55em 0.1em;
+  color: var(--ink);
+  background: var(--purple);
+  border-radius: 3px 6px 3px 3px;
+  transform: rotate(-1deg);
+  box-shadow: 0 1px 1px rgba(34, 41, 57, 0.18), 0 5px 10px -2px rgba(34, 41, 57, 0.25);
+}
+em::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 0.7em;
+  height: 0.7em;
+  background: linear-gradient(to top left, #9a72d6 50%, transparent 50%);
+  border-bottom-right-radius: 3px;
+  box-shadow: -1px -1px 2px rgba(34, 41, 57, 0.2);
+}
+
+i {
+    font-style: italic;
+}
