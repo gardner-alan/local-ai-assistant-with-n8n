@@ -23,114 +23,83 @@
     <body>
         <div class="reveal">
             <div class="slides">
-                <section
-                    id="welcome"
-                    data-auto-animate
-                    data-auto-animate-easing="cubic-bezier(0.770, 0.000, 0.175, 1.000)"
-                    data-background-color="var(--paper)"
-                >
-                    <h1>Local AI assistant with n8n</h1>
-                    <p class="body">
-                        Build a simple end to end AI assistant. Starting with
-                        text. <em>Maybe ending with voice...</em>
-                    </p>
-                    <div class="sticker">
-                        Large language models used in this demo are small, locally hosted and chosen to <i>potentially</i> run on consumer hardware.
-                    </div>
-                    <aside class="notes">...</aside>
-                </section>
-                <section
-                    data-auto-animate
-                    data-auto-animate-easing="cubic-bezier(0.770, 0.000, 0.175, 1.000)"
-                    data-background-color="var(--blue)"
-                >
-                    <h1>What we'll aim to create</h1>
-                    <ol class="cards">
-                        <li
-                            class="fragment fade-up visible"
-                            data-fragment-index="0"
-                        >
-                            <span class="number">01</span>n8n to echo our
-                            message
-                        </li>
-                        <li
-                            class="fragment fade-up visible"
-                            data-fragment-index="1"
-                        >
-                            <span class="number">02</span>Ask a local model
-                        </li>
-                        <li
-                            class="fragment fade-up visible current-fragment"
-                            data-fragment-index="2"
-                        >
-                            <span class="number">03</span>Add a task to our todo
-                            list
-                        </li>
-                    </ol>
-                    <aside class="notes">...</aside>
-                </section>
-                <section id="participation" data-background-color="var(--mint)">
-                    <h1>Watch, build, or pair up</h1>
-                    <p class="body">
-                        No n8n or local AI experience needed.
-                        <em>Some knowledge of Docker required.</em>
-                    </p>
-                    <ol class="cards">
-                        <li class="">Follow the live demonstration</li>
-                        <li class="">Try the steps on your machine</li>
-                        <li class="">Pair with a working machine</li>
-                    </ol>
-                    <aside class="notes">...</aside>
-                </section>
-                <section
-                    id="local-stack"
-                    data-background-color="var(--blue)"
-                    data-fragment="3"
-                >
-                    <h1>Everything runs locally</h1>
-                    <ol class="cards">
-                        <li
-                            class="fragment fade-up visible"
-                            data-fragment-index="0"
-                        >
-                            <span class="number">01</span>Browser: textbox and
-                            task list
-                        </li>
-                        <li
-                            class="fragment fade-up visible"
-                            data-fragment-index="1"
-                        >
-                            <span class="number">02</span>Docker: n8n and the
-                            todo API
-                        </li>
-                        <li
-                            class="fragment fade-up visible"
-                            data-fragment-index="2"
-                        >
-                            <span class="number">03</span>Ollama: local Qwen
-                        </li>
-                        <li
-                            class="fragment fade-up visible current-fragment"
-                            data-fragment-index="3"
-                        >
-                            <span class="number">04</span>Ollama: Kev intent
-                            decisions
-                        </li>
-                    </ol>
-                    <aside class="notes">...</aside>
-                </section>
+                <section data-slide-src="slides/01-title.html"></section>
+                <section data-slide-src="slides/02-building.html"></section>
+                <section data-slide-src="slides/03-finished-experience.html"></section>
+                <section data-slide-src="slides/04-participation.html"></section>
+                <section data-slide-src="slides/05-setup.html"></section>
+                <section data-slide-src="slides/06-models.html"></section>
+                <section data-slide-src="slides/07-architecture.html"></section>
+                <section data-slide-src="slides/08-webhook.html"></section>
+                <section data-slide-src="slides/09-local-model.html"></section>
+                <section data-slide-src="slides/10-action.html"></section>
+                <section data-slide-src="slides/11-workflow.html"></section>
+                <section data-slide-src="slides/12-troubleshooting.html"></section>
+                <section data-slide-src="slides/13-next-steps.html"></section>
             </div>
         </div>
 
         <script src="reveal/reveal.js"></script>
         <script src="reveal/plugin/notes.js"></script>
-        <script src="reveal/plugin/markdown.js"></script>
+
         <script src="reveal/plugin/highlight.js"></script>
         <script>
-            Reveal.initialize({
-                hash: true,
-                plugins: [RevealMarkdown, RevealHighlight, RevealNotes],
-            });
+            function initializeReveal() {
+                Reveal.initialize({
+                    hash: true,
+                    transition: "fade",
+                    transitionSpeed: "fast",
+                    plugins: [RevealHighlight, RevealNotes],
+                });
+            }
+
+            async function loadSlides() {
+                const placeholders = [
+                    ...document.querySelectorAll("[data-slide-src]"),
+                ];
+
+                await Promise.all(
+                    placeholders.map(async (placeholder) => {
+                        const source = placeholder.dataset.slideSrc;
+                        const response = await fetch(source);
+                        if (!response.ok) {
+                            throw new Error(
+                                `Could not load ${source} (${response.status}).`,
+                            );
+                        }
+
+                        const template = document.createElement("template");
+                        template.innerHTML = await response.text();
+                        const slides = template.content.children;
+                        if (
+                            slides.length !== 1 ||
+                            slides[0].tagName !== "SECTION"
+                        ) {
+                            throw new Error(
+                                `${source} must contain exactly one slide section.`,
+                            );
+                        }
+
+                        placeholder.replaceWith(template.content);
+                    }),
+                );
+            }
+
+            loadSlides()
+                .then(initializeReveal)
+                .catch((error) => {
+                    console.error("Presentation slides failed to load:", error);
+                    const section = document.createElement("section");
+                    const title = document.createElement("h1");
+                    title.textContent = "Could not load the slides";
+                    const message = document.createElement("p");
+                    message.className = "body";
+                    message.textContent =
+                        "Serve this presentation over HTTP with python3 presentation/serve.py, then open http://127.0.0.1:8000.";
+                    section.append(title, message);
+                    document.querySelector(".slides").replaceChildren(section);
+                    initializeReveal();
+                });
         </script>
     </body>
 </html>

@@ -55,6 +55,38 @@ button[aria-pressed="true"] {
 a {
     color: inherit;
 }
+.title-link {
+    margin: 0;
+}
+.repository-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 54px;
+    padding: 12px 18px;
+    border: 2px solid var(--ink);
+    border-radius: 12px;
+    background: var(--pink);
+    color: var(--ink);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.1;
+    text-decoration: none;
+}
+.repository-link:hover {
+    background: var(--yellow);
+}
+.repository-link svg {
+    display: block;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
 .brand {
     font-weight: 900;
     margin-right: auto;
@@ -231,4 +263,192 @@ em::after {
 
 i {
     font-style: italic;
+}
+
+.reveal pre.commands {
+    margin: 12px 0 48px;
+    width: 100%;
+    max-width: 1040px;
+    box-shadow: none;
+    font-size: 20px;
+    font-family:
+        ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        Consolas,
+        monospace !important;
+    line-height: 1.7 !important;
+}
+.reveal pre.commands code {
+    padding: 28px 36px;
+    max-height: none;
+    overflow-x: auto;
+    font-family: inherit !important;
+    line-height: inherit !important;
+}
+
+.title-share {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+}
+.repository-url {
+    margin: 16px 0 0;
+    font-size: 24px;
+    font-weight: 600;
+}
+.repository-qr {
+    width: 160px;
+    height: 160px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    image-rendering: pixelated;
+}
+
+.title .repository-qr {
+    width: 132px;
+    height: 132px;
+}
+.title .title-share {
+    margin-top: 0;
+}
+.reveal #title pre.commands {
+    margin-bottom: 24px;
+}
+.reveal #title pre.commands code {
+    padding: 18px 32px;
+}
+.reveal #title .body {
+    margin-bottom: 20px;
+}
+
+/* Cards and motion */
+.cards.two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cards .number {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+.flow .cards {
+    gap: 52px;
+}
+.flow .cards li {
+    position: relative;
+}
+.flow .cards li:not(:last-child)::after {
+    content: "→";
+    position: absolute;
+    top: 50%;
+    right: -44px;
+    width: 36px;
+    transform: translateY(-50%);
+    text-align: center;
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--ink);
+}
+.reveal .fragment.rise {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+        opacity 0.45s ease,
+        transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.reveal .fragment.rise.visible {
+    opacity: 1;
+    transform: none;
+}
+.reveal .fragment.rise.visible.current-fragment {
+    animation: card-pop 0.5s ease;
+}
+.reveal .sticker.fragment.rise.visible {
+    transform: rotate(-2deg);
+}
+@keyframes card-pop {
+    50% {
+        transform: translateY(-6px) scale(1.03);
+    }
+}
+.reveal section.present h1 {
+    animation: title-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes title-in {
+    from {
+        opacity: 0;
+        transform: translateY(-16px);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .reveal section.present h1,
+    .reveal .fragment.rise.visible.current-fragment {
+        animation: none;
+    }
+    .reveal .fragment.rise {
+        transition: opacity 0.2s;
+        transform: none;
+    }
+}
+
+.cards .card-link {
+    display: block;
+    margin-top: 12px;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.cards.five {
+    grid-template-columns: none;
+}
+.flow .cards.five {
+    gap: 44px;
+}
+.flow .cards.five li {
+    padding: 20px 18px;
+    font-size: 23px;
+}
+.flow .cards.five li:not(:last-child)::after {
+    right: -38px;
+    width: 32px;
+    font-size: 30px;
+}
+.cards.flow-row {
+    gap: 40px;
+    margin-bottom: 8px;
+}
+.flow .cards.flow-row li {
+    padding: 12px 16px;
+    font-size: 21px;
+}
+.flow .cards.flow-row .number {
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+.flow .cards.flow-row li:not(:last-child)::after {
+    right: -34px;
+    width: 28px;
+    font-size: 28px;
+}
+.row-label {
+    margin: 18px 0 8px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+}
+
+.flow .cards .number {
+    white-space: nowrap;
+    letter-spacing: 0.08em;
+}
+
+.reveal .sticker.build {
+    margin: 28px 0 0;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 26px;
+    padding: 16px 28px;
+}
+.reveal .sticker.build.fragment.rise.visible {
+    transform: none;
 }
