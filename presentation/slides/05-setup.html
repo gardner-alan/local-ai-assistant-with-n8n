@@ -7,4 +7,21 @@
 cd local-ai-assistant-with-n8n
 ./scripts/startup.sh          # macOS / Linux
 .\scripts\startup.ps1         # Windows (PowerShell)</code></pre>
+    <aside class="notes">
+        <p>Setup. Give this real time, downloads are slow on shared wifi.</p>
+        <ul>
+            <li>Docker and Ollama must be running first.</li>
+            <li>The first model download is about 3.3 GB.</li>
+            <li>CUE: run the script yourself in a terminal as people copy it.
+                <ul>
+                    <li>macOS and Linux: <code>./scripts/startup.sh</code></li>
+                    <li>Windows: <code>.\scripts\startup.ps1</code></li>
+                </ul>
+            </li>
+            <li>It prints the addresses when it finishes. Workshop page 18081, n8n 18080.</li>
+            <li>The script also adds speech if uv is installed. If not it says Skipping speech and carries on.</li>
+            <li>Linux: if n8n cannot reach Ollama, set OLLAMA_HOST=0.0.0.0 and restart Ollama.</li>
+            <li>To stop later: ./scripts/teardown.sh</li>
+        </ul>
+    </aside>
 </section>

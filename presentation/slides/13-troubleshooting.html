@@ -14,4 +14,14 @@
             Which step failed in n8n?
         </li>
     </ul>
+    <aside class="notes">
+        <p>When something does not work. Three places to look, in order.</p>
+        <ul>
+            <li>CLICK 1: webhook. Did the message arrive? A 404 usually means the workflow is not published or the path is wrong. A test URL only works after Execute workflow.</li>
+            <li>CLICK 2: models. Can n8n reach Ollama? Did Kev pick the right path?</li>
+            <li>CLICK 3: execution. Open the execution in n8n and find the step that failed.</li>
+            <li>Also: the first model reply is slow, wait before assuming it is broken.</li>
+            <li>Reset is available: ./scripts/teardown.sh --reset</li>
+        </ul>
+    </aside>
 </section>

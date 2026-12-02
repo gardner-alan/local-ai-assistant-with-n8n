@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" class="print-pdf">
+    <head>
+        <meta charset="utf-8" />
+        <title>Local AI Assistant with n8n: speaker handout</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="reveal/reset.css" />
+        <link rel="stylesheet" href="reveal/reveal.css" />
+        <link rel="stylesheet" href="deck.css" />
+        <link rel="stylesheet" href="reveal/plugin/highlight/monokai.css" />
+        <link rel="stylesheet" href="handout.css" />
+    </head>
+    <body class="handout">
+        <main id="pages"></main>
+        <script>
+            // Builds one row per slide: a small copy of the slide on the left,
+            // its speaker notes on the right. Print on A4, 2 slides per page.
+            async function text(url) {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`${url}: ${response.status}`);
+                return response.text();
+            }
+
+            async function build() {
+                const index = new DOMParser().parseFromString(
+                    await text("index.html"),
+                    "text/html",
+                );
+                const sources = [
+                    ...index.querySelectorAll("[data-slide-src]"),
+                ].map((node) => node.dataset.slideSrc);
+                const pages = document.getElementById("pages");
+
+                for (const [number, source] of sources.entries()) {
+                    const template = document.createElement("template");
+                    template.innerHTML = (await text(source)).trim();
+                    const slide = template.content.firstElementChild;
+
+                    const notes = slide.querySelector("aside.notes");
+                    const notesHtml = notes ? notes.innerHTML : "";
+                    notes?.remove();
+                    slide.classList.add("present");
+                    slide.querySelectorAll("pre code").forEach((code) => code.classList.add("hljs"));
+                    slide.style.background = getComputedStyle(
+                        document.documentElement,
+                    ).getPropertyValue("--paper");
+                    const background = slide.dataset.backgroundColor;
+                    if (background) slide.style.background = background;
+
+                    const row = document.createElement("section");
+                    row.className = "row";
+                    row.innerHTML = `
+                        <div class="thumb"><div class="scale"><div class="reveal"><div class="slides"></div></div></div></div>
+                        <div class="notes-column">
+                            <p class="label">Slide ${number + 1} of ${sources.length}</p>
+                            ${notesHtml || "<p>No notes.</p>"}
+                        </div>`;
+                    row.querySelector(".slides").append(slide);
+                    pages.append(row);
+                }
+            }
+
+            build().catch((error) => {
+                document.body.textContent = `Could not build the handout: ${error.message}. Serve the folder with python3 serve.py.`;
+            });
+        </script>
+    </body>
+</html>

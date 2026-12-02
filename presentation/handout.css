@@ -1,0 +1,127 @@
+/* Speaker handout: A4 portrait, two slides per page, notes beside each slide. */
+@page {
+    size: A4 portrait;
+    margin: 12mm;
+}
+body.handout {
+    margin: 0 auto;
+    max-width: 186mm;
+    background: #fff;
+    color: var(--ink);
+    font-family: system-ui, sans-serif;
+    font-size: 10pt;
+    line-height: 1.4;
+}
+.handout .row {
+    display: grid;
+    grid-template-columns: 82mm 1fr;
+    gap: 7mm;
+    align-items: start;
+    height: 136mm;
+    padding-top: 4mm;
+    border-bottom: 0.3mm dashed #bbb;
+    break-inside: avoid;
+}
+.handout .row:nth-child(2n) {
+    break-after: page;
+    border-bottom: 0;
+}
+.handout .thumb {
+    width: 82mm;
+    height: calc(82mm * 700 / 960);
+    border: 0.3mm solid #999;
+    overflow: hidden;
+}
+/* The slide is laid out at Reveal's default 960 x 700, then scaled down. */
+.handout .scale {
+    width: 960px;
+    height: 700px;
+    transform-origin: top left;
+    transform: scale(calc(82mm / 960px));
+}
+.handout .reveal,
+.handout .reveal .slides {
+    position: relative;
+    inset: auto;
+    width: 960px;
+    height: 700px;
+    margin: 0;
+    overflow: hidden;
+    transform: none;
+    zoom: 1;
+}
+.handout .reveal .slides > section {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 960px;
+    height: 700px;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+.handout .reveal h1,
+.handout .reveal .fragment {
+    animation: none;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+.handout .reveal .sticker.fragment {
+    transform: rotate(-2deg);
+}
+.handout .label {
+    margin: 0 0 2mm;
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #666;
+}
+.handout .notes-column p {
+    margin: 0 0 2mm;
+}
+.handout .notes-column ul {
+    margin: 0;
+    padding-left: 4.5mm;
+}
+.handout .notes-column li {
+    margin-bottom: 1.5mm;
+}
+@media print {
+    body.handout {
+        max-width: none;
+    }
+    .handout .reveal {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}
+.handout .reveal .sticker.build.fragment {
+    transform: none;
+}
+html.print-pdf .handout .reveal .sticker.build.fragment.rise {
+    transform: none;
+}
+
+/* Safer fit: two rows must stay inside the printable area even when the
+   print dialog adds its own margins, and colours must print without the
+   "Background graphics" box ticked. */
+.handout .row {
+    height: 124mm;
+}
+.handout .notes-column ul ul {
+    margin-top: 1mm;
+}
+.handout code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 8.5pt;
+    overflow-wrap: anywhere;
+}
+.handout,
+.handout * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}

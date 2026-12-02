@@ -459,3 +459,14 @@ i {
     font-size: 24px;
     font-weight: 700;
 }
+
+/* Print view: no motion, everything visible */
+html.print-pdf .reveal h1,
+html.print-pdf .reveal .fragment.rise {
+    animation: none;
+    opacity: 1;
+    transform: none;
+}
+html.print-pdf .reveal .sticker.fragment.rise {
+    transform: rotate(-2deg);
+}

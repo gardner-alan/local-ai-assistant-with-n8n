@@ -11,4 +11,16 @@
         </li>
     </ul>
     <p class="sticker build fragment rise">Now in n8n: build the webhook and its reply</p>
+    <aside class="notes">
+        <p>Step 1: build the webhook and its reply. Build this live.</p>
+        <ul>
+            <li>CLICK 1: in. A message arrives at the webhook.</li>
+            <li>CLICK 2: out. The workflow returns a reply.</li>
+            <li>CLICK 3: the banner is the cue to switch to n8n.</li>
+            <li>DEMO: add a Webhook node, POST, path "workshop", Respond set to "Using 'Respond to Webhook' Node".</li>
+            <li>Then add a Respond to Webhook node that returns {"reply": "..."}.</li>
+            <li>Publish it, then try "Hello, n8n" from the workshop page. Use the path /webhook/workshop.</li>
+            <li>The page only shows the reply field, so keep that name.</li>
+        </ul>
+    </aside>
 </section>

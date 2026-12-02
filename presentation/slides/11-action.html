@@ -20,4 +20,19 @@
         </li>
     </ul>
     <p class="sticker build fragment rise">Now in n8n: import the Step 3 workflow and walk through it</p>
+    <aside class="notes">
+        <p>Step 3: turn a request into an action. The key idea of the session.</p>
+        <ul>
+            <li>Read the intro line: Kev decides first, otherwise Qwen answers as in Step 2.</li>
+            <li>CLICK 1: decide. Kev spots an action such as create_todo.</li>
+            <li>CLICK 2: extract. Qwen pulls out the task title.</li>
+            <li>CLICK 3: act. n8n calls the todo API, http://todo:8000/tasks.</li>
+            <li>CLICK 4: confirm. The reply says the task is created.</li>
+            <li>CLICK 5: the banner is the cue to switch to n8n.</li>
+            <li>DEMO: import n8n-workflows/step-3-action.json. Show the Ask Kev node, then the If branch, then both paths.</li>
+            <li>Unpublish Step 2, publish Step 3.</li>
+            <li>Try "Add a task to water the plants", then a plain question to show the other branch.</li>
+            <li>The todo API stores a title only, so there is no task body.</li>
+        </ul>
+    </aside>
 </section>

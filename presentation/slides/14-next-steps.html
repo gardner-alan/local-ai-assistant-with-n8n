@@ -14,4 +14,20 @@
             Add audio, if time allows.
         </li>
     </ul>
+    <aside class="notes">
+        <p>Wrap up.</p>
+        <ul>
+            <li>CLICK 1: what works. Chat and tasks, fully local.</li>
+            <li>CLICK 2: limits. Small models are fast but less capable. Kev can misroute a message.</li>
+            <li>CLICK 3: try next. Audio, if time allows.</li>
+            <li>AUDIO: Whisper turns speech to text, Pocket TTS turns text to speech. Both run on the host if setup found uv. Step 4 in n8n-workflows ties them together.
+                <ul>
+                    <li>Whisper: <code>POST http://host.docker.internal:18084/transcribe</code>, form field <code>file</code></li>
+                    <li>Pocket TTS: <code>POST http://host.docker.internal:18083/tts</code>, form field <code>text</code></li>
+                </ul>
+            </li>
+            <li>Tear down when finished: ./scripts/teardown.sh</li>
+            <li>Point back at the repo QR code for anyone who wants to keep going.</li>
+        </ul>
+    </aside>
 </section>

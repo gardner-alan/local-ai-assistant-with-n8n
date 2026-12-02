@@ -1,0 +1,371 @@
+{
+  "name": "Step 4 - Audio in, audio out",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "workshop-audio",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a4000000-0000-4000-8000-000000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "workshop-audio-webhook"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:18084/transcribe",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "file"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "a4000000-0000-4000-8000-000000000002",
+      "name": "Transcribe",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/v1/systemone",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: \"workshop-kev\", state: $('Transcribe').item.json.text, questions: { route: { type: \"choice\", instructions: \"Does the user want to add an item to their todo list, or are they asking something else?\", criteria: { create_todo: \"The user asks to add, create or remember a task or reminder\", other: \"A question, greeting or anything else\" } } } }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "a4000000-0000-4000-8000-000000000102",
+      "name": "Ask Kev",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "route-is-create-todo",
+              "leftValue": "={{ $json.answers.route.choice }}",
+              "rightValue": "create_todo",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a4000000-0000-4000-8000-000000000103",
+      "name": "Is it create_todo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        780,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: \"qwen3:4b-instruct-2507-q4_K_M\", stream: false, messages: [{ role: \"system\", content: \"Extract the todo task from the message. Reply with JSON only.\" }, { role: \"user\", content: $('Transcribe').item.json.text }], format: { type: \"object\", properties: { title: { type: \"string\" } }, required: [\"title\"] } }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "a4000000-0000-4000-8000-000000000104",
+      "name": "Qwen extracts the task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://todo:8000/tasks",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ title: JSON.parse($json.message.content).title }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "a4000000-0000-4000-8000-000000000105",
+      "name": "Create the task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1300,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: \"qwen3:4b-instruct-2507-q4_K_M\", stream: false, messages: [{ role: \"system\", content: \"You are a helpful, concise assistant. Answer in plain text.\" }, { role: \"user\", content: $('Transcribe').item.json.text }] }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "a4000000-0000-4000-8000-000000000107",
+      "name": "Ask Qwen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "reply-field",
+              "name": "reply",
+              "type": "string",
+              "value": "={{ $json.message ? $json.message.content : 'Task created: ' + $json.title }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a4000000-0000-4000-8000-000000000010",
+      "name": "Reply text",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:18083/tts",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "text",
+              "value": "={{ $json.reply }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 300000,
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "audio"
+            }
+          }
+        }
+      },
+      "id": "a4000000-0000-4000-8000-000000000011",
+      "name": "Speak",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1820,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "binaryPropertyName": "audio",
+        "destinationKey": "audio",
+        "options": {}
+      },
+      "id": "a4000000-0000-4000-8000-000000000012",
+      "name": "Audio to base64",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        2080,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { transcript: $('Transcribe').item.json.text, reply: $('Reply text').item.json.reply, audio: $json.audio } }}",
+        "options": {}
+      },
+      "id": "a4000000-0000-4000-8000-000000000013",
+      "name": "Respond with text and audio",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2340,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Transcribe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe": {
+      "main": [
+        [
+          {
+            "node": "Ask Kev",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Kev": {
+      "main": [
+        [
+          {
+            "node": "Is it create_todo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is it create_todo?": {
+      "main": [
+        [
+          {
+            "node": "Qwen extracts the task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask Qwen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qwen extracts the task": {
+      "main": [
+        [
+          {
+            "node": "Create the task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create the task": {
+      "main": [
+        [
+          {
+            "node": "Reply text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Qwen": {
+      "main": [
+        [
+          {
+            "node": "Reply text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply text": {
+      "main": [
+        [
+          {
+            "node": "Speak",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Speak": {
+      "main": [
+        [
+          {
+            "node": "Audio to base64",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audio to base64": {
+      "main": [
+        [
+          {
+            "node": "Respond with text and audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
