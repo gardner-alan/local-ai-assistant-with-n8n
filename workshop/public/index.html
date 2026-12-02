@@ -1,405 +1,380 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Local AI Assistant with n8n</title>
-<meta name="theme-color" content="#fffaf0">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 3h20a3 3 0 0 1 3 3v14l-9 9H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z' fill='%23c09cf7'/%3E%3Cpath d='M29 20l-9 9v-6a3 3 0 0 1 3-3z' fill='%239a72d6'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="font.css">
-<style>
-  :root {
-    color-scheme: light;
-    --ink: #222939;
-    --ink-light: #4b5266;
-    --paper: #fffaf0;
-    --card: #fffdf7;
-    --pink: #ff749f;
-    --blue: #9bcdf2;
-    --mint: #b7e6d7;
-    --yellow: #ffe58c;
-    --purple: #c09cf7;
-    --purple-fold: #9a72d6;
-    --focus: #6842ba;
-    --ring: #7657e8;
-    --line: #22293933;
-    --display: "Space Grotesk", system-ui, sans-serif;
-    --code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    --gutter: clamp(1rem, 3.5vw, 2.5rem);
-    --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  * { box-sizing: border-box; }
-  [hidden] { display: none !important; }
-  html { scrollbar-color: var(--ink-light) transparent; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
-  ::selection { background: var(--pink); color: var(--ink); }
-  h1, h2, p, ol, ul { margin: 0; }
-  ol, ul { list-style: none; padding: 0; }
-  h1, h2, .brand { font-family: var(--display); font-weight: 700; text-wrap: balance; }
-  a { color: inherit; text-underline-offset: 4px; }
-  button, input, textarea { font: inherit; color: inherit; }
-  textarea, input { caret-color: var(--focus); }
-  :focus-visible { outline: 4px solid var(--ring); outline-offset: 3px; }
-  .button {
-    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-    min-height: 44px; padding: .5rem 1.1rem; border: 2px solid var(--ink); border-radius: 12px;
-    background: var(--paper); font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer;
-    transition: background-color .15s var(--ease), transform .15s var(--ease);
-  }
-  .button:hover { background: var(--yellow); }
-  .button:active { transform: translateY(1px); }
-  svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-
-  .app { display: grid; grid-template-columns: minmax(0, 1fr) clamp(19rem, 30vw, 27rem); height: 100vh; height: 100dvh; }
-  .chat { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); min-height: 0; }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem var(--gutter); border-bottom: 1px solid var(--line); }
-  .brand { font-size: 1.25rem; line-height: 1.2; letter-spacing: -0.02em; }
-  .scroll { overflow-y: auto; padding: 2rem var(--gutter); }
-  .column { width: 100%; max-width: 48rem; margin-inline: auto; }
-
-  .intro h1 { font-size: 3rem; line-height: 1.04; letter-spacing: -0.035em; margin-bottom: 1.25rem; }
-  .intro > p { font-size: 1.25rem; line-height: 1.9; max-width: 36ch; margin-bottom: 2rem; }
-  em {
-    position: relative; display: inline-block; padding: .05em .6em .1em; line-height: 1.5; background: var(--purple);
-    border-radius: 3px 6px 3px 3px; transform: rotate(-1deg);
-    box-shadow: 0 1px 1px #2229392e, 0 5px 10px -2px #22293940;
-  }
-  em::after, .sent::after {
-    content: ""; position: absolute; right: 0; bottom: 0; width: .7em; height: .7em;
-    background: linear-gradient(to top left, var(--paper) 50%, var(--purple-fold) 50%);
-    border-top-left-radius: 3px;
-  }
-  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-  .steps button {
-    display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; width: 100%; height: 100%;
-    padding: 1.25rem; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 16px; cursor: pointer;
-    transition: background-color .15s var(--ease), border-color .15s var(--ease), transform .2s var(--ease);
-  }
-  .steps button:hover { background: var(--yellow); border-color: var(--ink); transform: translateY(-2px); }
-  .number { font-size: .8rem; font-weight: 800; letter-spacing: 2px; font-variant-numeric: tabular-nums; }
-  .step { font-size: 1.2rem; line-height: 1.25; }
-  .try { margin-top: auto; padding-top: .5rem; font-size: .875rem; color: var(--ink-light); }
-
-  .exchange { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; margin-bottom: 2rem; }
-  .exchange p, pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-  .sent {
-    position: relative; align-self: flex-end; max-width: min(85%, 34rem); padding: .8rem 1.25rem .9rem;
-    background: var(--purple); border-radius: 4px 8px 4px 4px; transform: rotate(-1deg);
-    box-shadow: 0 1px 1px #2229392e, 0 6px 12px -4px #22293940; animation: stick .35s var(--ease);
-  }
-  .reply { max-width: min(100%, 42rem); min-width: 0; padding: 1rem 1.25rem; background: var(--card); border: 1px solid var(--line); border-radius: 16px; font-size: 1.0625rem; animation: arrive .25s var(--ease); }
-  .error .reply { background: var(--pink); border: 2px solid var(--ink); border-radius: 8px; font-weight: 600; }
-  .waiting { display: flex; align-items: center; gap: .75rem; color: var(--ink-light); }
-  .dots { display: inline-flex; gap: 5px; }
-  .dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--focus); animation: hop 1s var(--ease) infinite; }
-  .dots i:nth-child(2) { animation-delay: .12s; }
-  .dots i:nth-child(3) { animation-delay: .24s; }
-  details { margin-top: .5rem; font-size: .875rem; font-weight: 400; }
-  summary { width: fit-content; min-height: 32px; padding-top: .3rem; cursor: pointer; }
-  pre { margin: .4rem 0 0; padding: .75rem 1rem; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; font: .8125rem/1.55 var(--code); max-height: 18rem; overflow: auto; }
-
-  .composer { padding: .75rem var(--gutter) 1rem; }
-  .box { background: var(--card); border: 2px solid var(--ink); border-radius: 18px; padding: .5rem; }
-  .box:has(textarea:focus-visible) { outline: 4px solid var(--ring); outline-offset: 3px; }
-  textarea { display: block; width: 100%; min-height: 3.5rem; max-height: 10rem; padding: .5rem .75rem; border: 0; background: none; resize: none; field-sizing: content; font-size: 1.0625rem; }
-  textarea:focus-visible { outline: 0; }
-  ::placeholder { color: var(--ink-light); opacity: 1; }
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
-  .hook { display: flex; align-items: center; gap: .6rem; flex: 1 1 14rem; padding-left: .75rem; font-size: .875rem; font-weight: 700; }
-  .hook input { flex: 1; min-width: 0; max-width: 19rem; min-height: 40px; padding: .35rem .65rem; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; font: 400 .8125rem var(--code); }
-  #send { background: var(--pink); margin-left: auto; }
-  #send:hover { background: var(--yellow); }
-  #send:disabled { background: var(--paper); color: var(--ink-light); border-color: var(--ink-light); cursor: wait; transform: none; }
-  .keys { margin-top: .5rem; font-size: .8125rem; color: var(--ink-light); }
-
-  aside { background: var(--blue); border-left: 2px solid var(--ink); overflow-y: auto; padding: 1.5rem clamp(1rem, 2vw, 1.5rem); }
-  .heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
-  h2 { font-size: 2.25rem; line-height: 1.1; letter-spacing: -0.03em; }
-  #count { font-size: .875rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-  #tasks { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; }
-  #tasks li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto 44px; align-items: center; gap: .25rem; padding: .3rem .35rem; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
-  #tasks li.fresh { animation: fresh 1.8s var(--ease); }
-  .tick { display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
-  .tick input {
-    appearance: none; width: 24px; height: 24px; margin: 0; border: 2px solid var(--ink); border-radius: 7px; background: var(--paper) center / 16px no-repeat; cursor: pointer;
-    transition: background-color .15s var(--ease);
-  }
-  .tick input:hover { background-color: var(--yellow); }
-  .tick input:checked { background-color: var(--mint); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23222939' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.5'/%3E%3C/svg%3E"); }
-  .title { overflow-wrap: anywhere; line-height: 1.35; padding-block: .35rem; }
-  .done .title { text-decoration: line-through; color: var(--ink-light); }
-  .id { font-size: .75rem; color: var(--ink-light); font-variant-numeric: tabular-nums; }
-  .remove { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: none; border: 2px solid transparent; border-radius: 10px; cursor: pointer; }
-  .remove:hover { background: var(--pink); border-color: var(--ink); }
-  #empty { font-family: var(--display); font-size: 1.25rem; font-weight: 700; }
-  #hint { margin-top: .5rem; max-width: 34ch; }
-  #hint code { display: block; width: fit-content; max-width: 100%; margin-top: .75rem; padding: .45rem .65rem; background: var(--card); border-radius: 8px; font: .8125rem var(--code); overflow-wrap: anywhere; }
-
-  @keyframes stick { from { transform: translateY(10px) rotate(2deg) scale(.96); opacity: .4; } }
-  @keyframes arrive { from { transform: translateY(8px); opacity: .4; } }
-  @keyframes hop { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-6px); } }
-  @keyframes fresh { 0% { background: var(--yellow); border-color: var(--ink); transform: scale(.96) rotate(-1.5deg); } 25% { transform: none; } 65% { background: var(--yellow); border-color: var(--ink); } }
-
-  @media (max-height: 46rem) and (min-width: 50.01rem) {
-    .scroll { padding-block: 1rem; }
-    .intro h1 { font-size: 2.25rem; margin-bottom: .5rem; }
-    .intro > p { font-size: 1.0625rem; margin-bottom: 1rem; }
-    .steps button { gap: .3rem; padding: .75rem 1rem; }
-    .step { font-size: 1.0625rem; }
-    .try { padding-top: .15rem; }
-  }
-  @media (max-width: 62rem) {
-    .steps { grid-template-columns: 1fr; gap: .6rem; }
-    .steps button { flex-direction: row; flex-wrap: wrap; align-items: baseline; padding: .9rem 1.1rem; }
-    .try { width: 100%; padding-top: 0; }
-  }
-  @media (max-width: 50rem) {
-    .app { grid-template-columns: minmax(0, 1fr); height: auto; }
-    .chat { grid-template-rows: auto auto auto; }
-    .scroll { overflow: visible; padding-block: 1.5rem; }
-    .brand { font-size: 1.05rem; }
-    .intro h1 { font-size: 2.25rem; }
-    aside { border-left: 0; border-top: 2px solid var(--ink); overflow: visible; padding-bottom: 2rem; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation: none !important; transition: none !important; }
-  }
-</style>
-</head>
-<body>
-<div class="app">
-  <main class="chat">
-    <header>
-      <p class="brand">Local AI assistant with n8n</p>
-      <a class="button" id="n8n" target="_blank" rel="noopener">Open n8n
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
-      </a>
-    </header>
-    <div class="scroll">
-      <div class="column">
-        <section class="intro" id="intro">
-          <h1>What we&rsquo;ll aim to create</h1>
-          <p>Send a message to your n8n workflow. <em>Starting with text.</em></p>
-          <ol class="steps">
-            <li><button type="button" data-example="Hello, n8n">
-              <span class="number">01</span><span class="step">n8n to echo our message</span><span class="try">Try &ldquo;Hello, n8n&rdquo;</span>
-            </button></li>
-            <li><button type="button" data-example="Why is the sky blue?">
-              <span class="number">02</span><span class="step">Ask a local model</span><span class="try">Try &ldquo;Why is the sky blue?&rdquo;</span>
-            </button></li>
-            <li><button type="button" data-example="Add a task to water the plants">
-              <span class="number">03</span><span class="step">Add a task to our todo list</span><span class="try">Try &ldquo;Add a task to water the plants&rdquo;</span>
-            </button></li>
-          </ol>
-        </section>
-        <div id="log" role="log" aria-label="Conversation"></div>
-      </div>
-    </div>
-    <form class="composer" id="form">
-      <div class="column">
-        <div class="box">
-          <textarea id="text" rows="2" placeholder="Type a message" aria-label="Message" required></textarea>
-          <div class="bar">
-            <label class="hook">Webhook
-              <input type="text" id="path" value="/webhook/assistant" spellcheck="false" autocomplete="off">
-            </label>
-            <button class="button" type="submit" id="send">Send
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </button>
-          </div>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>AI Assistant</title>
+        <meta name="theme-color" content="#fffaf0" />
+        <link
+            rel="icon"
+            href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 3h20a3 3 0 0 1 3 3v14l-9 9H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z' fill='%23c09cf7'/%3E%3Cpath d='M29 20l-9 9v-6a3 3 0 0 1 3-3z' fill='%239a72d6'/%3E%3C/svg%3E"
+        />
+        <link rel="stylesheet" href="font.css" />
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    <body>
+        <div class="app">
+            <main class="chat">
+                <header>
+                    <p class="brand">Local AI assistant with n8n</p>
+                    <a class="button" id="n8n" target="_blank" rel="noopener"
+                        >Open n8n
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M7 17 17 7M8 7h9v9" />
+                        </svg>
+                    </a>
+                </header>
+                <div class="scroll">
+                    <div class="column">
+                        <section class="intro" id="intro">
+                            <h1>What we&rsquo;ll aim to create</h1>
+                            <p>
+                                Send a message to your n8n workflow.
+                                <em>Starting with text.</em>
+                            </p>
+                            <ol class="steps">
+                                <li>
+                                    <button
+                                        type="button"
+                                        data-example="Hello, n8n"
+                                    >
+                                        <span class="number">01</span
+                                        ><span class="step"
+                                            >n8n to echo our message</span
+                                        ><span class="try"
+                                            >Try &ldquo;Hello, n8n&rdquo;</span
+                                        >
+                                    </button>
+                                </li>
+                                <li>
+                                    <button
+                                        type="button"
+                                        data-example="Why is the sky blue?"
+                                    >
+                                        <span class="number">02</span
+                                        ><span class="step"
+                                            >Ask a local model</span
+                                        ><span class="try"
+                                            >Try &ldquo;Why is the sky
+                                            blue?&rdquo;</span
+                                        >
+                                    </button>
+                                </li>
+                                <li>
+                                    <button
+                                        type="button"
+                                        data-example="Add a task to water the plants"
+                                    >
+                                        <span class="number">03</span
+                                        ><span class="step"
+                                            >Add a task to our todo list</span
+                                        ><span class="try"
+                                            >Try &ldquo;Add a task to water the
+                                            plants&rdquo;</span
+                                        >
+                                    </button>
+                                </li>
+                            </ol>
+                        </section>
+                        <div
+                            id="log"
+                            role="log"
+                            aria-label="Conversation"
+                        ></div>
+                    </div>
+                </div>
+                <form class="composer" id="form">
+                    <div class="column">
+                        <div class="box">
+                            <textarea
+                                id="text"
+                                rows="2"
+                                placeholder="Type a message"
+                                aria-label="Message"
+                                required
+                            ></textarea>
+                            <div class="bar">
+                                <label class="hook"
+                                    >Webhook
+                                    <input
+                                        type="text"
+                                        id="path"
+                                        value="/webhook/assistant"
+                                        spellcheck="false"
+                                        autocomplete="off"
+                                    />
+                                </label>
+                                <button class="button" type="submit" id="send">
+                                    Send
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <path d="M5 12h14M13 6l6 6-6 6" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="keys">
+                            Enter sends. Shift+Enter adds a line.
+                        </p>
+                    </div>
+                </form>
+            </main>
+            <aside aria-labelledby="tasks-title">
+                <div class="heading">
+                    <h2 id="tasks-title">Tasks</h2>
+                    <span id="count" aria-live="polite"></span>
+                </div>
+                <ul id="tasks"></ul>
+                <p id="empty">Loading tasks.</p>
+                <p id="hint" hidden>
+                    Your workflow can add one with this request.<code
+                        >POST http://todo:8000/tasks</code
+                    >
+                </p>
+            </aside>
         </div>
-        <p class="keys">Enter sends. Shift+Enter adds a line.</p>
-      </div>
-    </form>
-  </main>
-  <aside aria-labelledby="tasks-title">
-    <div class="heading">
-      <h2 id="tasks-title">Tasks</h2>
-      <span id="count" aria-live="polite"></span>
-    </div>
-    <ul id="tasks"></ul>
-    <p id="empty">Loading tasks.</p>
-    <p id="hint" hidden>Your workflow can add one with this request.<code>POST http://todo:8000/tasks</code></p>
-  </aside>
-</div>
-<script>
-const $ = (id) => document.getElementById(id);
-$('n8n').href = `${location.protocol}//${location.hostname}:18080`;
+        <script>
+            const $ = (id) => document.getElementById(id);
+            $("n8n").href = `${location.protocol}//${location.hostname}:18080`;
 
-try { $('path').value = localStorage.getItem('path') || $('path').value; } catch {}
-$('path').addEventListener('change', () => {
-  try { localStorage.setItem('path', $('path').value.trim()); } catch {}
-});
-$('path').addEventListener('keydown', (event) => {
-  if (event.key === 'Enter') {
-    event.preventDefault();
-    $('text').focus();
-  }
-});
+            try {
+                $("path").value =
+                    localStorage.getItem("path") || $("path").value;
+            } catch {}
+            $("path").addEventListener("change", () => {
+                try {
+                    localStorage.setItem("path", $("path").value.trim());
+                } catch {}
+            });
+            $("path").addEventListener("keydown", (event) => {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    $("text").focus();
+                }
+            });
 
-for (const button of document.querySelectorAll('[data-example]')) {
-  button.addEventListener('click', () => {
-    $('text').value = button.dataset.example;
-    $('text').focus();
-  });
-}
+            for (const button of document.querySelectorAll("[data-example]")) {
+                button.addEventListener("click", () => {
+                    $("text").value = button.dataset.example;
+                    $("text").focus();
+                });
+            }
 
-function element(tag, text = '', className = '') {
-  const node = document.createElement(tag);
-  node.textContent = text;
-  if (className) node.className = className;
-  return node;
-}
+            function element(tag, text = "", className = "") {
+                const node = document.createElement(tag);
+                node.textContent = text;
+                if (className) node.className = className;
+                return node;
+            }
 
-async function send(path, text) {
-  if (!/^\/webhook(-test)?\/./.test(path)) {
-    return { ok: false, message: 'The webhook must start with /webhook/ or /webhook-test/.' };
-  }
-  const response = await fetch(path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text }),
-  });
-  const raw = await response.text();
-  let data = raw;
-  try { data = JSON.parse(raw); } catch {}
-  const first = Array.isArray(data) && data.length === 1 ? data[0] : data;
-  const pretty = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
-  if (!response.ok) {
-    const hint = response.status === 404
-      ? 'Check that the workflow is published and the webhook path matches. A test URL works only after you click "Execute workflow" in n8n.'
-      : 'Open the execution in n8n to see which step failed.';
-    return { ok: false, message: `The request failed (${response.status}). ${hint}`, raw: pretty };
-  }
-  if (typeof first?.reply === 'string') return { ok: true, message: first.reply, raw: pretty };
-  return { ok: true, message: pretty || 'The workflow returned an empty response.' };
-}
+            async function send(path, text) {
+                if (!/^\/webhook(-test)?\/./.test(path)) {
+                    return {
+                        ok: false,
+                        message:
+                            "The webhook must start with /webhook/ or /webhook-test/.",
+                    };
+                }
+                const response = await fetch(path, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ text }),
+                });
+                const raw = await response.text();
+                let data = raw;
+                try {
+                    data = JSON.parse(raw);
+                } catch {}
+                const first =
+                    Array.isArray(data) && data.length === 1 ? data[0] : data;
+                const pretty =
+                    typeof data === "string"
+                        ? data
+                        : JSON.stringify(data, null, 2);
+                if (!response.ok) {
+                    const hint =
+                        response.status === 404
+                            ? 'Check that the workflow is published and the webhook path matches. A test URL works only after you click "Execute workflow" in n8n.'
+                            : "Open the execution in n8n to see which step failed.";
+                    return {
+                        ok: false,
+                        message: `The request failed (${response.status}). ${hint}`,
+                        raw: pretty,
+                    };
+                }
+                if (typeof first?.reply === "string")
+                    return { ok: true, message: first.reply, raw: pretty };
+                return {
+                    ok: true,
+                    message:
+                        pretty || "The workflow returned an empty response.",
+                };
+            }
 
-function waiting() {
-  const reply = element('div', '', 'reply waiting');
-  const dots = element('span', '', 'dots');
-  dots.setAttribute('aria-hidden', 'true');
-  dots.append(element('i'), element('i'), element('i'));
-  reply.append(dots, element('span', 'Waiting for n8n. The first model reply can take a while.'));
-  return reply;
-}
+            function waiting() {
+                const reply = element("div", "", "reply waiting");
+                const dots = element("span", "", "dots");
+                dots.setAttribute("aria-hidden", "true");
+                dots.append(element("i"), element("i"), element("i"));
+                reply.append(
+                    dots,
+                    element(
+                        "span",
+                        "Waiting for n8n. The first model reply can take a while.",
+                    ),
+                );
+                return reply;
+            }
 
-function answer(result) {
-  const reply = element('div', '', 'reply');
-  reply.append(element('p', result.message));
-  if (result.raw) {
-    const details = element('details');
-    details.append(element('summary', 'Raw response'), element('pre', result.raw));
-    reply.append(details);
-  }
-  return reply;
-}
+            function answer(result) {
+                const reply = element("div", "", "reply");
+                reply.append(element("p", result.message));
+                if (result.raw) {
+                    const details = element("details");
+                    details.append(
+                        element("summary", "Raw response"),
+                        element("pre", result.raw),
+                    );
+                    reply.append(details);
+                }
+                return reply;
+            }
 
-$('form').addEventListener('submit', async (event) => {
-  event.preventDefault();
-  const text = $('text').value.trim();
-  if (!text || $('send').disabled) return;
-  $('send').disabled = true;
-  $('text').value = '';
-  $('intro').hidden = true;
-  const pending = waiting();
-  const entry = element('article', '', 'exchange');
-  entry.append(element('p', text, 'sent'), pending);
-  $('log').append(entry);
-  entry.scrollIntoView({ block: 'nearest' });
-  let result;
-  try {
-    result = await send($('path').value.trim(), text);
-  } catch {
-    result = { ok: false, message: 'Could not reach the workshop page server. Run the startup script again.' };
-  }
-  if (!result.ok) {
-    entry.classList.add('error');
-    if (!$('text').value) $('text').value = text;
-  }
-  const reply = answer(result);
-  pending.replaceWith(reply);
-  reply.scrollIntoView({ block: 'nearest' });
-  $('send').disabled = false;
-  refresh();
-});
+            $("form").addEventListener("submit", async (event) => {
+                event.preventDefault();
+                const text = $("text").value.trim();
+                if (!text || $("send").disabled) return;
+                $("send").disabled = true;
+                $("text").value = "";
+                $("intro").hidden = true;
+                const pending = waiting();
+                const entry = element("article", "", "exchange");
+                entry.append(element("p", text, "sent"), pending);
+                $("log").append(entry);
+                entry.scrollIntoView({ block: "nearest" });
+                let result;
+                try {
+                    result = await send($("path").value.trim(), text);
+                } catch {
+                    result = {
+                        ok: false,
+                        message:
+                            "Could not reach the workshop page server. Run the startup script again.",
+                    };
+                }
+                if (!result.ok) {
+                    entry.classList.add("error");
+                    if (!$("text").value) $("text").value = text;
+                }
+                const reply = answer(result);
+                pending.replaceWith(reply);
+                reply.scrollIntoView({ block: "nearest" });
+                $("send").disabled = false;
+                refresh();
+            });
 
-$('text').addEventListener('keydown', (event) => {
-  if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
-    event.preventDefault();
-    $('form').requestSubmit();
-  }
-});
+            $("text").addEventListener("keydown", (event) => {
+                if (
+                    event.key === "Enter" &&
+                    !event.shiftKey &&
+                    !event.isComposing
+                ) {
+                    event.preventDefault();
+                    $("form").requestSubmit();
+                }
+            });
 
-let shown = null;
-let known = null;
-async function refresh() {
-  try {
-    const response = await fetch('/tasks');
-    if (!response.ok) throw new Error();
-    const tasks = await response.json();
-    const snapshot = JSON.stringify(tasks);
-    if (snapshot === shown) return;
-    const focused = document.activeElement?.dataset.key;
-    $('tasks').replaceChildren(...tasks.map(row));
-    if (focused) document.querySelector(`[data-key="${focused}"]`)?.focus();
-    known = new Set(tasks.map((task) => task.id));
-    $('count').textContent = tasks.length ? `${tasks.filter((task) => task.completed).length} of ${tasks.length} done` : '';
-    $('empty').textContent = 'No tasks yet.';
-    $('empty').hidden = tasks.length > 0;
-    $('hint').hidden = tasks.length > 0;
-    shown = snapshot;
-  } catch {
-    $('empty').textContent = 'The todo API is not reachable.';
-    $('empty').hidden = false;
-    $('hint').hidden = true;
-    shown = null;
-  }
-}
+            let shown = null;
+            let known = null;
+            async function refresh() {
+                try {
+                    const response = await fetch("/tasks");
+                    if (!response.ok) throw new Error();
+                    const tasks = await response.json();
+                    const snapshot = JSON.stringify(tasks);
+                    if (snapshot === shown) return;
+                    const focused = document.activeElement?.dataset.key;
+                    $("tasks").replaceChildren(...tasks.map(row));
+                    if (focused)
+                        document
+                            .querySelector(`[data-key="${focused}"]`)
+                            ?.focus();
+                    known = new Set(tasks.map((task) => task.id));
+                    $("count").textContent = tasks.length
+                        ? `${tasks.filter((task) => task.completed).length} of ${tasks.length} done`
+                        : "";
+                    $("empty").textContent = "No tasks yet.";
+                    $("empty").hidden = tasks.length > 0;
+                    $("hint").hidden = tasks.length > 0;
+                    shown = snapshot;
+                } catch {
+                    $("empty").textContent = "The todo API is not reachable.";
+                    $("empty").hidden = false;
+                    $("hint").hidden = true;
+                    shown = null;
+                }
+            }
 
-async function change(id, method, body) {
-  await fetch(`/tasks/${id}`, {
-    method,
-    headers: { 'Content-Type': 'application/json' },
-    body: body && JSON.stringify(body),
-  }).catch(() => {});
-  shown = null;
-  refresh();
-}
+            async function change(id, method, body) {
+                await fetch(`/tasks/${id}`, {
+                    method,
+                    headers: { "Content-Type": "application/json" },
+                    body: body && JSON.stringify(body),
+                }).catch(() => {});
+                shown = null;
+                refresh();
+            }
 
-function cross() {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('aria-hidden', 'true');
-  const path = document.createElementNS(svg.namespaceURI, 'path');
-  path.setAttribute('d', 'M7 7l10 10M17 7 7 17');
-  svg.append(path);
-  return svg;
-}
+            function cross() {
+                const svg = document.createElementNS(
+                    "http://www.w3.org/2000/svg",
+                    "svg",
+                );
+                svg.setAttribute("viewBox", "0 0 24 24");
+                svg.setAttribute("aria-hidden", "true");
+                const path = document.createElementNS(svg.namespaceURI, "path");
+                path.setAttribute("d", "M7 7l10 10M17 7 7 17");
+                svg.append(path);
+                return svg;
+            }
 
-function row(task) {
-  const fresh = known && !known.has(task.id);
-  const item = element('li', '', [task.completed && 'done', fresh && 'fresh'].filter(Boolean).join(' '));
-  const tick = element('label', '', 'tick');
-  const box = element('input');
-  box.type = 'checkbox';
-  box.checked = task.completed;
-  box.dataset.key = `tick-${task.id}`;
-  box.setAttribute('aria-label', `Completed: ${task.title}`);
-  box.addEventListener('change', () => change(task.id, 'PATCH', { completed: box.checked }));
-  tick.append(box);
-  const remove = element('button', '', 'remove');
-  remove.type = 'button';
-  remove.dataset.key = `remove-${task.id}`;
-  remove.setAttribute('aria-label', `Delete: ${task.title}`);
-  remove.append(cross());
-  remove.addEventListener('click', () => change(task.id, 'DELETE'));
-  item.append(tick, element('span', task.title, 'title'), element('span', `#${task.id}`, 'id'), remove);
-  return item;
-}
+            function row(task) {
+                const fresh = known && !known.has(task.id);
+                const item = element(
+                    "li",
+                    "",
+                    [task.completed && "done", fresh && "fresh"]
+                        .filter(Boolean)
+                        .join(" "),
+                );
+                const tick = element("label", "", "tick");
+                const box = element("input");
+                box.type = "checkbox";
+                box.checked = task.completed;
+                box.dataset.key = `tick-${task.id}`;
+                box.setAttribute("aria-label", `Completed: ${task.title}`);
+                box.addEventListener("change", () =>
+                    change(task.id, "PATCH", { completed: box.checked }),
+                );
+                tick.append(box);
+                const remove = element("button", "", "remove");
+                remove.type = "button";
+                remove.dataset.key = `remove-${task.id}`;
+                remove.setAttribute("aria-label", `Delete: ${task.title}`);
+                remove.append(cross());
+                remove.addEventListener("click", () =>
+                    change(task.id, "DELETE"),
+                );
+                item.append(
+                    tick,
+                    element("span", task.title, "title"),
+                    element("span", `#${task.id}`, "id"),
+                    remove,
+                );
+                return item;
+            }
 
-refresh();
-setInterval(refresh, 3000);
-</script>
-</body>
+            refresh();
+            setInterval(refresh, 3000);
+        </script>
+    </body>
 </html>
