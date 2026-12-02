@@ -4,6 +4,12 @@ const app = document.querySelector(".app");
 const toggle = $("sidebar-toggle");
 const sidebarContent = $("task-content");
 const indicator = $("task-indicator");
+const debugControls = $("debug-controls");
+const debugAddTask = $("debug-add-task");
+
+if (new URLSearchParams(location.search).get("debug") === "1") {
+    debugControls.hidden = false;
+}
 
 $("n8n").href = `${location.protocol}//${location.hostname}:18080`;
 
@@ -219,6 +225,30 @@ async function refresh() {
         shown = null;
     }
 }
+
+debugAddTask.addEventListener("click", async () => {
+    debugAddTask.disabled = true;
+    $("debug-status").textContent = "Adding task…";
+
+    try {
+        if (known === null) await refresh();
+        const response = await fetch("/tasks", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                title: `Debug task ${new Date().toLocaleTimeString()}`,
+            }),
+        });
+        if (!response.ok) throw new Error();
+        $("debug-status").textContent = "Task added.";
+        shown = null;
+        await refresh();
+    } catch {
+        $("debug-status").textContent = "Could not add the debug task.";
+    } finally {
+        debugAddTask.disabled = false;
+    }
+});
 
 async function change(id, method, body) {
     await fetch(`/tasks/${id}`, {

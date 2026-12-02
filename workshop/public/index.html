@@ -17,6 +17,20 @@
             <main class="chat">
                 <header>
                     <p class="brand">Local AI assistant with n8n</p>
+                    <div class="debug-controls" id="debug-controls" hidden>
+                        <button
+                            class="button debug-add"
+                            id="debug-add-task"
+                            type="button"
+                            aria-label="Add a debug task"
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 5v14M5 12h14" />
+                            </svg>
+                            Add task
+                        </button>
+                        <span id="debug-status" role="status" aria-live="polite"></span>
+                    </div>
                     <a class="button" id="n8n" target="_blank" rel="noopener"
                         >Open n8n
                         <svg viewBox="0 0 24 24" aria-hidden="true">
