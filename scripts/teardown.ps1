@@ -23,6 +23,8 @@ if ($Reset -or $All) {
     if ((Read-Host 'Type delete to continue') -cne 'delete') { Write-Host 'Cancelled. Nothing changed.'; exit 0 }
 }
 
+& (Join-Path $PSScriptRoot 'audio.ps1') stop
+
 $Down = @('down', '--remove-orphans')
 if ($Reset -or $All) { $Down += '--volumes' }
 if ($All) { $Down += @('--rmi', 'all') }
@@ -36,6 +38,7 @@ if ($All) {
             if ($LASTEXITCODE -ne 0) { Fail "Could not remove $Model." }
         }
     }
+    & (Join-Path $PSScriptRoot 'audio.ps1') remove
     Write-Host 'Removed the workshop data, images and models. Docker and Ollama are still installed.'
 } elseif ($Reset) {
     Write-Host 'Reset. Models and images are kept, so the next startup is quick.'

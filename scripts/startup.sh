@@ -35,6 +35,14 @@ step 'Checking that n8n can reach Ollama'
 docker compose exec -T n8n node -e "fetch('http://host.docker.internal:11434/api/version').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))" ||
   fail 'n8n cannot reach Ollama. On Linux, set OLLAMA_HOST=0.0.0.0 for the Ollama service and restart it.'
 
+step 'Adding speech (optional, runs outside Docker)'
+speech=''
+if bash scripts/audio.sh start; then
+  speech='yes'
+else
+  echo 'Skipping speech. The rest of the workshop still works.'
+fi
+
 cat <<'READY'
 
 Ready.
@@ -45,6 +53,13 @@ Use these addresses inside n8n:
   Ollama          http://host.docker.internal:11434
   Todo API        http://todo:8000/tasks
 READY
+
+if [ -n "$speech" ]; then
+  cat <<'SPEECH'
+  Whisper         POST http://host.docker.internal:18084/transcribe  (form field: file)
+  Pocket TTS      POST http://host.docker.internal:18083/tts         (form field: text)
+SPEECH
+fi
 
 if [ "$(uname)" = Darwin ]; then opener=open; else opener=xdg-open; fi
 "$opener" http://localhost:18081 >/dev/null 2>&1 || true

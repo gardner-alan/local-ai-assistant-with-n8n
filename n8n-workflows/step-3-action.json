@@ -1,0 +1,242 @@
+{
+  "name": "Step 3 - Turn a request into an action",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "workshop",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "workshop-webhook"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/v1/systemone",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: \"workshop-kev\", state: $('Webhook').item.json.body.text, questions: { route: { type: \"choice\", instructions: \"Does the user want to add an item to their todo list, or are they asking something else?\", criteria: { create_todo: \"The user asks to add, create or remember a task or reminder\", other: \"A question, greeting or anything else\" } } } }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "a3000000-0000-4000-8000-000000000002",
+      "name": "Ask Kev",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "route-is-create-todo",
+              "leftValue": "={{ $json.answers.route.choice }}",
+              "rightValue": "create_todo",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a3000000-0000-4000-8000-000000000003",
+      "name": "Is it create_todo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: \"qwen3:4b-instruct-2507-q4_K_M\", stream: false, messages: [{ role: \"system\", content: \"Extract the todo task from the message. Reply with JSON only.\" }, { role: \"user\", content: $('Webhook').item.json.body.text }], format: { type: \"object\", properties: { title: { type: \"string\" } }, required: [\"title\"] } }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "a3000000-0000-4000-8000-000000000004",
+      "name": "Qwen extracts the task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://todo:8000/tasks",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ title: JSON.parse($json.message.content).title }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "a3000000-0000-4000-8000-000000000005",
+      "name": "Create the task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1040,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { reply: \"Task created: \" + $json.title } }}",
+        "options": {}
+      },
+      "id": "a3000000-0000-4000-8000-000000000006",
+      "name": "Reply: task created",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1300,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:11434/api/chat",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: \"qwen3:4b-instruct-2507-q4_K_M\", stream: false, messages: [{ role: \"system\", content: \"You are a helpful, concise assistant. Answer in plain text.\" }, { role: \"user\", content: $('Webhook').item.json.body.text }] }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      },
+      "id": "a3000000-0000-4000-8000-000000000007",
+      "name": "Ask Qwen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { reply: $json.message.content } }}",
+        "options": {}
+      },
+      "id": "a3000000-0000-4000-8000-000000000008",
+      "name": "Reply: answer",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1040,
+        140
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Ask Kev",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Kev": {
+      "main": [
+        [
+          {
+            "node": "Is it create_todo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is it create_todo?": {
+      "main": [
+        [
+          {
+            "node": "Qwen extracts the task",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ask Qwen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qwen extracts the task": {
+      "main": [
+        [
+          {
+            "node": "Create the task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create the task": {
+      "main": [
+        [
+          {
+            "node": "Reply: task created",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ask Qwen": {
+      "main": [
+        [
+          {
+            "node": "Reply: answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

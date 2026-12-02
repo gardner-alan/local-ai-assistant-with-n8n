@@ -42,6 +42,14 @@ Step 'Checking that n8n can reach Ollama'
 docker @Compose exec -T n8n node -e "fetch('http://host.docker.internal:11434/api/version').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
 if ($LASTEXITCODE -ne 0) { Fail 'n8n cannot reach Ollama. Restart Ollama and Docker, then run this again.' }
 
+Step 'Adding speech (optional, runs outside Docker)'
+$Speech = $false
+try {
+    & (Join-Path $PSScriptRoot 'audio.ps1') start
+    $Speech = ($LASTEXITCODE -eq 0)
+} catch { Write-Host $_.Exception.Message }
+if (-not $Speech) { Write-Host 'Skipping speech. The rest of the workshop still works.' }
+
 Write-Host @'
 
 Ready.
@@ -52,6 +60,10 @@ Use these addresses inside n8n:
   Ollama          http://host.docker.internal:11434
   Todo API        http://todo:8000/tasks
 '@
+if ($Speech) {
+    Write-Host '  Whisper         POST http://host.docker.internal:18084/transcribe  (form field: file)'
+    Write-Host '  Pocket TTS      POST http://host.docker.internal:18083/tts         (form field: text)'
+}
 
 try { Start-Process 'http://localhost:18081' -ErrorAction Stop } catch { Write-Host 'Open http://localhost:18081 in your browser.' }
 exit 0

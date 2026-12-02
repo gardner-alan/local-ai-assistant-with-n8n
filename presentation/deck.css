@@ -452,3 +452,10 @@ i {
 .reveal .sticker.build.fragment.rise.visible {
     transform: none;
 }
+
+.cards .address {
+    display: block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 24px;
+    font-weight: 700;
+}

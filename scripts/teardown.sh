@@ -26,6 +26,8 @@ if [ -n "$mode" ]; then
   [ "$answer" = delete ] || { echo 'Cancelled. Nothing changed.'; exit 0; }
 fi
 
+bash scripts/audio.sh stop
+
 case "$mode" in
   '')
     docker compose down --remove-orphans
@@ -42,6 +44,7 @@ case "$mode" in
         ollama rm "$model"
       fi
     done
+    bash scripts/audio.sh remove
     echo 'Removed the workshop data, images and models. Docker and Ollama are still installed.'
     ;;
 esac
