@@ -62,7 +62,12 @@ async function publish() {
   await sleep(600);
   // n8n offers a production checklist after a few publishes.
   const ignore = page.getByText("Ignore for all workflows");
-  if (await ignore.isVisible().catch(() => false)) await click(page, ignore);
+  if (await ignore.isVisible().catch(() => false)) {
+    await click(page, ignore);
+    await sleep(500);
+    await click(page, page.locator("[role=dialog]:visible").getByRole("button", { name: "Ignore for all workflows" }));
+    await sleep(500);
+  }
 }
 
 async function unpublish() {
