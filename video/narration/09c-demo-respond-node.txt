@@ -1,0 +1,3 @@
+Close the panel. Then click the plus after the webhook, and add a Respond to Webhook node.
+
+Set Respond With to JSON. Switch the response body to an expression, and return an object with a reply field. Here, the reply echoes back the text we sent. The workshop page only shows the reply field, so keep that name.

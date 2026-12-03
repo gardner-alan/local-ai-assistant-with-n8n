@@ -1,0 +1,5 @@
+This is n8n's first screen. Set up the owner account: an email, your name, and a password with at least eight characters, a number, and a capital letter.
+
+Click Next, and you're in. From the home page, choose Build a workflow.
+
+This empty canvas is where we'll build Step 1.

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>Terminal</title>
+        <link rel="stylesheet" href="node_modules/@xterm/xterm/css/xterm.css" />
+        <style>
+            html,
+            body {
+                margin: 0;
+                height: 100%;
+                background: #e9e4f5;
+                font-family: Inter, sans-serif;
+            }
+            body {
+                overflow: hidden;
+                display: grid;
+                place-items: center;
+            }
+            .window {
+                background: #1d1f27;
+                border-radius: 14px;
+                box-shadow: 0 30px 80px rgba(30, 20, 60, 0.35);
+                overflow: hidden;
+            }
+            .bar {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 12px 16px;
+                background: #2a2d38;
+                color: #b9bccb;
+                font-size: 14px;
+            }
+            .bar i {
+                width: 12px;
+                height: 12px;
+                border-radius: 50%;
+                display: inline-block;
+            }
+            .bar span {
+                margin-left: 12px;
+            }
+            #term {
+                padding: 14px 18px 18px;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="window">
+            <div class="bar">
+                <i style="background: #ff5f57"></i><i style="background: #febc2e"></i
+                ><i style="background: #28c840"></i><span id="title">Terminal</span>
+            </div>
+            <div id="term"></div>
+        </div>
+        <script src="node_modules/@xterm/xterm/lib/xterm.js"></script>
+        <script>
+            const params = new URLSearchParams(location.search);
+            document.getElementById("title").textContent = params.get("title") || "Terminal";
+            window.term = new Terminal({
+                cols: Number(params.get("cols") || 100),
+                rows: Number(params.get("rows") || 26),
+                fontFamily: "JetBrains Mono, DejaVu Sans Mono, monospace",
+                fontSize: Number(params.get("size") || 17),
+                lineHeight: 1.0,
+                cursorBlink: false,
+                theme: { background: "#1d1f27", foreground: "#e6e6ef", cursor: "#e6e6ef" },
+            });
+            term.open(document.getElementById("term"));
+            // Scale the window to fill most of the frame.
+            const box = document.querySelector(".window");
+            const fit = Math.min((innerHeight * 0.92) / box.offsetHeight, (innerWidth * 0.92) / box.offsetWidth);
+            box.style.transform = `scale(${fit})`;
+            window.write = (data) => new Promise((resolve) => term.write(data, resolve));
+        </script>
+    </body>
+</html>

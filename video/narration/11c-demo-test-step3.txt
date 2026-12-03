@@ -1,0 +1,7 @@
+Unpublish Step 2, then publish Step 3.
+
+On the workshop page, pick the third example: add a task to water the plants. Kev picks create todo, Qwen extracts the title, and n8n creates the task.
+
+The reply confirms it, and the task appears in the list.
+
+Now ask a plain question. Kev sees that it isn't an action, so Qwen simply answers it.

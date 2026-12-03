@@ -1,0 +1,3 @@
+To get the local stack ready, you need Docker and Ollama installed and running.
+
+Then clone the repository and run the startup script. On macOS and Linux, that's scripts, slash, startup dot s h. On Windows, run startup dot p s 1 in PowerShell. The first run downloads about 3.3 gigabytes of models, so give it time.

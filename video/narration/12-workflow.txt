@@ -1,0 +1,21 @@
+Let's recap. There are two paths through the same workflow.
+
+The question path.
+
+Text arrives from the page.
+
+Kev decides it's not an action.
+
+Qwen answers the question.
+
+And the reply is Qwen's answer.
+
+The action path.
+
+Kev picks create todo.
+
+Qwen extracts the title.
+
+The todo API creates the task.
+
+And the reply says the task is created. Notice that on the action path, the reply comes from n8n itself, not from a model.

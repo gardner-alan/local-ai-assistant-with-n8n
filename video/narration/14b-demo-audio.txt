@@ -1,0 +1,3 @@
+Here's the stretch goal. Import the Step 4 workflow. It listens on its own path, workshop audio, so it can stay published next to Step 3.
+
+Transcribe sends the audio to Whisper. Then the same Step 3 logic runs. Reply text picks whichever answer came back, and Speak turns it into audio with Pocket TTS.

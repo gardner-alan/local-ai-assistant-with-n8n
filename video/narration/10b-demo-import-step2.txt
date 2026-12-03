@@ -1,0 +1,9 @@
+Steps 1, 2 and 3 all listen on the same webhook path, so only one of them can be published at a time. Open the publish menu, and unpublish Step 1.
+
+Now create a new workflow, open its menu, and import the Step 2 file from the n8n-workflows folder.
+
+It has three nodes. The Webhook is the same as in Step 1.
+
+Ask Qwen is an HTTP request to Ollama's chat API, at host dot docker dot internal, port 11434. It sends a short system prompt and your message to the Qwen model.
+
+And Reply returns the model's answer in the reply field.

@@ -1,0 +1,7 @@
+When something doesn't work, there are three places to look, in this order.
+
+The webhook. Did the message arrive? A 404 usually means the workflow isn't published, or the path is wrong.
+
+The models. Can n8n reach Ollama? And did Kev pick the right path?
+
+The execution. Open it in n8n and find the step that failed. And remember, the first model reply is slow, so give it a moment before you decide it's broken.

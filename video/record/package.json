@@ -1,0 +1,8 @@
+{
+  "name": "workshop-video-recorder",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@xterm/xterm": "6.0.0"
+  }
+}

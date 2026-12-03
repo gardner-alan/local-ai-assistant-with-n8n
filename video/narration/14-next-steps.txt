@@ -1,0 +1,7 @@
+Let's wrap up.
+
+What works: chat and tasks, fully local.
+
+The limits: small models are fast, but less capable, and Kev can sometimes send a message down the wrong path.
+
+What to try next: audio. Whisper turns speech into text, and Pocket TTS turns text into speech. Both run on your machine, and the Step 4 workflow ties them together.

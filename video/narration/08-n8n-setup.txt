@@ -1,0 +1,9 @@
+Time for the first hands-on step: setting up n8n.
+
+Open localhost, port 18080, in your browser.
+
+Create your admin account. Any email and password will do. It only lives on your machine.
+
+Then start your first workflow.
+
+Let's do that now in n8n.

@@ -1,0 +1,3 @@
+Welcome. In this session we build a local AI assistant with n8n. Everything runs on one laptop: the workflow engine, the models, and a small todo list. If time allows, we add audio at the end.
+
+The code is on GitHub. Scan the QR code, or follow the link on screen. You will need it for the setup step.

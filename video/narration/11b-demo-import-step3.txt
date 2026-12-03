@@ -1,0 +1,9 @@
+Create another workflow, and import the Step 3 file the same way. This time there are two paths.
+
+Ask Kev sends your message to Kev, with one question: does the user want to add something to their todo list? Kev answers with a choice: create todo, or other.
+
+The If node checks Kev's choice. When it's create todo, the top branch runs.
+
+Qwen extracts the task title as JSON, n8n posts it to the todo API, and the reply confirms that the task was created.
+
+Otherwise, the bottom branch runs. That's Step 2 again: Qwen answers the question.

@@ -1,0 +1,3 @@
+Before we build anything, let's look at the finished experience. A chat page and a todo list, both running on this machine.
+
+Let's see it live.
