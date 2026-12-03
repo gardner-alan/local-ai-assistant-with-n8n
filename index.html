@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Build a Local AI Assistant with n8n</title>
+        <meta
+            name="description"
+            content="A narrated 19-minute workshop: build a local AI assistant with n8n, Ollama and a small to do API."
+        />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                --ink: #222939;
+                --ink-light: #4b5266;
+                --paper: #fffaf0;
+                --pink: #ff749f;
+                --purple: #c09cf7;
+                --purple-light: #dcc8fb;
+                --focus: #6842ba;
+                --line: #22293933;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                background: var(--paper);
+                color: var(--ink);
+                font: 17px/1.5 "Space Grotesk", system-ui, sans-serif;
+            }
+            main {
+                max-width: 1100px;
+                margin: 0 auto;
+                padding: 40px 16px 64px;
+            }
+            h1 {
+                margin: 0 0 8px;
+                font-size: clamp(28px, 5vw, 48px);
+                line-height: 1.1;
+            }
+            .lead {
+                margin: 0 0 28px;
+                color: var(--ink-light);
+                max-width: 60ch;
+            }
+            video {
+                display: block;
+                width: 100%;
+                aspect-ratio: 16 / 9;
+                background: var(--ink);
+                border: 2px solid var(--ink);
+                border-radius: 12px;
+            }
+            .links {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 12px;
+                margin: 20px 0 36px;
+            }
+            .links a {
+                padding: 8px 16px;
+                border: 2px solid var(--ink);
+                border-radius: 10px;
+                background: var(--pink);
+                color: var(--ink);
+                font-weight: 600;
+                text-decoration: none;
+            }
+            .links a.plain {
+                background: transparent;
+            }
+            h2 {
+                margin: 0 0 12px;
+                font-size: 22px;
+            }
+            ol {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 8px;
+                margin: 0;
+                padding: 0;
+                list-style: none;
+            }
+            ol button {
+                display: flex;
+                gap: 12px;
+                width: 100%;
+                padding: 10px 12px;
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                background: #fff;
+                color: var(--ink);
+                font: inherit;
+                text-align: left;
+                cursor: pointer;
+            }
+            ol button:hover {
+                background: var(--purple-light);
+            }
+            ol button[aria-current="true"] {
+                border-color: var(--ink);
+                background: var(--purple);
+            }
+            a:focus-visible,
+            button:focus-visible,
+            video:focus-visible {
+                outline: 3px solid var(--focus);
+                outline-offset: 2px;
+            }
+            .time {
+                min-width: 3.2em;
+                color: var(--ink-light);
+                font-variant-numeric: tabular-nums;
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <h1>Build a Local AI Assistant with n8n</h1>
+            <p class="lead">
+                A narrated walkthrough of the whole workshop: n8n, Ollama, Qwen and Kev, a to do
+                API, and optional speech. Everything runs on your own machine.
+            </p>
+
+            <video
+                id="video"
+                controls
+                playsinline
+                preload="metadata"
+                poster="video/poster.jpg"
+                src="video/workshop.mp4"
+            >
+                Your browser cannot play this video.
+                <a href="video/workshop.mp4">Download it instead</a>.
+            </video>
+
+            <nav class="links" aria-label="Workshop links">
+                <a href="https://github.com/gardner-alan/local-ai-assistant-with-n8n">Get the code on GitHub</a>
+                <a class="plain" href="presentation/">Open the slides</a>
+            </nav>
+
+            <h2>Chapters</h2>
+            <ol id="chapters">
+                <li><button type="button" data-t="0"><span class="time">0:00</span>Welcome</button></li>
+                <li><button type="button" data-t="55"><span class="time">0:55</span>The finished assistant</button></li>
+                <li><button type="button" data-t="123"><span class="time">2:03</span>Setup</button></li>
+                <li><button type="button" data-t="208"><span class="time">3:28</span>The two models</button></li>
+                <li><button type="button" data-t="292"><span class="time">4:52</span>How the pieces fit</button></li>
+                <li><button type="button" data-t="322"><span class="time">5:22</span>Set up n8n</button></li>
+                <li><button type="button" data-t="366"><span class="time">6:06</span>Step 1: the webhook</button></li>
+                <li><button type="button" data-t="456"><span class="time">7:36</span>Step 2: a local model</button></li>
+                <li><button type="button" data-t="558"><span class="time">9:18</span>Step 2: the JSON, node by node</button></li>
+                <li><button type="button" data-t="626"><span class="time">10:26</span>Prompts and hallucination</button></li>
+                <li><button type="button" data-t="749"><span class="time">12:29</span>Step 3: turn a request into an action</button></li>
+                <li><button type="button" data-t="882"><span class="time">14:42</span>Step 3: the JSON, node by node</button></li>
+                <li><button type="button" data-t="938"><span class="time">15:38</span>Recap</button></li>
+                <li><button type="button" data-t="977"><span class="time">16:17</span>Troubleshooting</button></li>
+                <li><button type="button" data-t="1037"><span class="time">17:17</span>Next steps and audio</button></li>
+            </ol>
+        </main>
+        <script>
+            const video = document.getElementById("video");
+            const buttons = [...document.querySelectorAll("#chapters button")];
+            for (const button of buttons) {
+                button.addEventListener("click", () => {
+                    video.currentTime = Number(button.dataset.t);
+                    video.play();
+                });
+            }
+            video.addEventListener("timeupdate", () => {
+                let current = buttons[0];
+                for (const button of buttons) {
+                    if (video.currentTime >= Number(button.dataset.t)) current = button;
+                }
+                for (const button of buttons) {
+                    button.setAttribute("aria-current", String(button === current));
+                }
+            });
+        </script>
+    </body>
+</html>

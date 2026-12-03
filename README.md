@@ -4,7 +4,7 @@ A workshop that builds a local assistant with n8n, Ollama and a small todo API. 
 
 ## Watch the workshop
 
-[`video/workshop.mp4`](video/workshop.mp4) is a narrated recording of the whole workshop, about 19 minutes long: the slides, the setup script, every n8n step with each node's JSON, and the optional audio step. Watch it before the session, or instead of following along live.
+**Stream it at https://gardner-alan.github.io/local-ai-assistant-with-n8n/**, with chapters, or get the file at [`video/workshop.mp4`](video/workshop.mp4). It is a narrated recording of the whole workshop, about 19 minutes long: the slides, the setup script, every n8n step with each node's JSON, and the optional audio step. Watch it before the session, or instead of following along live.
 
 ## Requirements
 
