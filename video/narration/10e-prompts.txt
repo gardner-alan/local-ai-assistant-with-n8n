@@ -1,0 +1,9 @@
+Before Step 3, two things worth knowing about talking to a model: prompts, and what small models get wrong.
+
+The system prompt is your instructions. It sets the model's role, its tone and its rules. It lives in the workflow, and the user never sees it.
+
+The user prompt is the message from the page. It changes every time.
+
+And small models make things up. A model predicts likely words. It doesn't look facts up. A four billion parameter model has room for far fewer facts than a big one, so when it doesn't know, it often fills the gap with something that sounds right, and says it with confidence. That's called a hallucination.
+
+Let's see both, using the Step 2 workflow.

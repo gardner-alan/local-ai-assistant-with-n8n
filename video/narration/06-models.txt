@@ -1,7 +1,7 @@
-We use two local models, and Ollama serves both of them.
+We use two local models. Ollama serves both of them. Ollama is a small program that downloads models and runs them on your own computer, behind a simple web API on port 11434. n8n talks to that API.
 
-Qwen3 4B Instruct is the assistant model. It does the talking: it answers questions and extracts task details. It's small enough to run on a laptop.
+Qwen3 4B Instruct is the assistant model. It does the talking: it answers questions, and pulls task details out of a message. The 4B means four billion parameters. Parameters are the numbers a model learns in training, and more of them usually means more knowledge and better reasoning, but also more memory and slower replies. Instruct means it was trained to follow instructions and hold a conversation. And our copy is quantised to four bits, which shrinks it to about two and a half gigabytes, small enough for a laptop.
 
-Kev is tiny, at 0.8 billion parameters, and fast. It doesn't write replies. It makes decisions, such as whether a message is asking for an action.
+Kev is smaller again, at 0.8 billion parameters, so it's fast. Kev is a System One model: it's built for quick judgements, not conversation. You give it some text and a question with a fixed set of options, and it returns a choice, with a probability for each option. That's data n8n can check, not a sentence it has to interpret. So we use Kev for decisions, such as whether a message is asking for an action.
 
 And why local? Nothing leaves your machine, there's no API key, and there's no cost. One key point: Kev never replies to the user. Only Qwen, or n8n itself, does.

@@ -8,4 +8,4 @@ Kev decides whether the message is an action or not.
 
 Qwen either answers the question, or extracts the details of the task.
 
-And the todo API stores the task. The flow isn't strictly left to right. The recap later on shows the two paths.
+And the to do API stores the task. The flow isn't strictly left to right. The recap later on shows the two paths.

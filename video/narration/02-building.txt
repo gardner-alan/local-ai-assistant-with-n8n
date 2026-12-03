@@ -1,4 +1,4 @@
-Here is what we are building: a local assistant that chats with you and manages a todo list.
+Here is what we are building: a local assistant that chats with you and manages a to do list.
 
 First, you send a message from a web page.
 

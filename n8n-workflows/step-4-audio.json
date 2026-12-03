@@ -52,7 +52,7 @@
         "url": "http://host.docker.internal:11434/v1/systemone",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: \"workshop-kev\", state: $('Transcribe').item.json.text, questions: { route: { type: \"choice\", instructions: \"Does the user want to add an item to their todo list, or are they asking something else?\", criteria: { create_todo: \"The user asks to add, create or remember a task or reminder\", other: \"A question, greeting or anything else\" } } } }) }}",
+        "jsonBody": "={\n  \"model\": \"workshop-kev\",\n  \"state\": {{ JSON.stringify($('Transcribe').item.json.text) }},\n  \"questions\": {\n    \"route\": {\n      \"type\": \"choice\",\n      \"instructions\": \"Does the user want to add an item to their todo list, or are they asking something else?\",\n      \"criteria\": {\n        \"create_todo\": \"The user asks to add, create or remember a task or reminder\",\n        \"other\": \"A question, greeting or anything else\"\n      }\n    }\n  }\n}",
         "options": {
           "timeout": 300000
         }
@@ -104,7 +104,7 @@
         "url": "http://host.docker.internal:11434/api/chat",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: \"qwen3:4b-instruct-2507-q4_K_M\", stream: false, messages: [{ role: \"system\", content: \"Extract the todo task from the message. Reply with JSON only.\" }, { role: \"user\", content: $('Transcribe').item.json.text }], format: { type: \"object\", properties: { title: { type: \"string\" } }, required: [\"title\"] } }) }}",
+        "jsonBody": "={\n  \"model\": \"qwen3:4b-instruct-2507-q4_K_M\",\n  \"stream\": false,\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Extract the todo task from the message. Reply with JSON only.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": {{ JSON.stringify($('Transcribe').item.json.text) }}\n    }\n  ],\n  \"format\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"title\": {\n        \"type\": \"string\"\n      }\n    },\n    \"required\": [\n      \"title\"\n    ]\n  }\n}",
         "options": {
           "timeout": 300000
         }
@@ -124,7 +124,7 @@
         "url": "http://todo:8000/tasks",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ title: JSON.parse($json.message.content).title }) }}",
+        "jsonBody": "={\n  \"title\": {{ JSON.stringify(JSON.parse($json.message.content).title) }}\n}",
         "options": {
           "timeout": 300000
         }
@@ -144,7 +144,7 @@
         "url": "http://host.docker.internal:11434/api/chat",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: \"qwen3:4b-instruct-2507-q4_K_M\", stream: false, messages: [{ role: \"system\", content: \"You are a helpful, concise assistant. Answer in plain text.\" }, { role: \"user\", content: $('Transcribe').item.json.text }] }) }}",
+        "jsonBody": "={\n  \"model\": \"qwen3:4b-instruct-2507-q4_K_M\",\n  \"stream\": false,\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are a helpful, concise assistant. Answer in plain text.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": {{ JSON.stringify($('Transcribe').item.json.text) }}\n    }\n  ]\n}",
         "options": {
           "timeout": 300000
         }

@@ -3,11 +3,11 @@
     <ul class="cards">
         <li class="fragment rise">
             <span class="number">QWEN3 4B INSTRUCT</span>
-            The assistant model. Small enough for a laptop, about 3.3 GB.
+            The assistant model. 4 billion parameters, 4-bit quantised: about 2.5 GB.
         </li>
         <li class="fragment rise">
             <span class="number">KEV 0.8B</span>
-            Tiny and fast, tuned for making decisions.
+            Tiny and fast. Answers with a choice and probabilities, not prose.
             <a
                 class="card-link"
                 href="https://typesafe.ai/blog/introducing-system-one-models-and-jev"
@@ -24,8 +24,9 @@
     <aside class="notes">
         <p>Two models, both served by Ollama.</p>
         <ul>
-            <li>CLICK 1: Qwen3 4B Instruct. It does the talking: answers questions and extracts task details. About 3.3 GB, fine on a laptop.</li>
-            <li>CLICK 2: Kev, 0.8B. It does not write text. It decides, for example whether a message is an action. Mention the blog link if asked.</li>
+            <li>Ollama downloads and runs models locally, with an HTTP API on port 11434. n8n calls that API.</li>
+            <li>CLICK 1: Qwen3 4B Instruct. It does the talking: answers questions and extracts task details. 4B is four billion parameters, the numbers learned in training. Instruct means tuned to follow instructions and chat. 4-bit quantised, about 2.5 GB, fine on a laptop.</li>
+            <li>CLICK 2: Kev, 0.8B, a System One model. It does not write text. Given text and a question with fixed options, it returns a choice with probabilities, for example whether a message is an action. Mention the blog link if asked.</li>
             <li>CLICK 3: why local. Nothing leaves the machine, no API key, no cost.</li>
             <li>Key point: Kev never replies to the user. Only Qwen, or n8n itself, does.</li>
         </ul>

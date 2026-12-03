@@ -1,0 +1,7 @@
+Now the system prompt. Open the Step 2 workflow, open Ask Qwen, and open its body in the full editor.
+
+Replace the system prompt with: You are a grumpy pirate. Answer in one short sentence. The user prompt stays exactly as it was.
+
+Publish the change, and ask the same question as before: why is the sky blue?
+
+Same model, same question, and a very different answer. The system prompt set the role, the tone and the length. That's where your rules belong, rather than in every message.

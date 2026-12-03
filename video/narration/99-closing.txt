@@ -1,1 +1,1 @@
-That's it. You've built a local AI assistant with n8n, Ollama, and a small todo API, all running on your own machine. The code is on GitHub, at the link on screen. When you're finished, run the teardown script to stop everything. Thanks for watching.
+That's it. You've built a local AI assistant with n8n, Ollama, and a small to do API, all running on your own machine. The code is on GitHub, at the link on screen. When you're finished, run the teardown script to stop everything. Thanks for watching.

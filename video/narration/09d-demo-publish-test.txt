@@ -1,5 +1,5 @@
 Now publish the workflow, so the production webhook starts listening.
 
-Switch to the workshop page, and set the webhook path to slash webhook slash workshop.
+Switch to the workshop page, and set the webhook path to slash webhook slash workshop dash 1.
 
 Pick the first example, Hello, n8n, and send it. The message goes through the workflow, and the echo comes straight back. Step 1 is done.

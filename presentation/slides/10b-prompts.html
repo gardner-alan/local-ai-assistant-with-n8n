@@ -1,0 +1,30 @@
+<section id="prompts" data-background-color="var(--purple)">
+    <h1>Prompts, and What Small Models Get Wrong</h1>
+    <ul class="cards">
+        <li class="fragment rise">
+            <span class="number">SYSTEM PROMPT</span>
+            Your instructions: role, tone and rules. Set in the workflow, never seen by the user.
+        </li>
+        <li class="fragment rise">
+            <span class="number">USER PROMPT</span>
+            The message from the page. It changes every time.
+        </li>
+        <li class="fragment rise">
+            <span class="number">HALLUCINATION</span>
+            Small models fill gaps with confident guesses. Check anything that matters.
+        </li>
+    </ul>
+    <p class="sticker build fragment rise">Now in n8n: catch Qwen out, then change its system prompt</p>
+    <aside class="notes">
+        <p>Two things worth knowing before Step 3: prompts, and the limits of small models.</p>
+        <ul>
+            <li>CLICK 1: the system prompt. The builder's instructions: role, tone, rules. In the Ask Qwen body, the message with role "system".</li>
+            <li>CLICK 2: the user prompt. The message from the page, role "user". Changes on every request.</li>
+            <li>CLICK 3: hallucination. A model predicts likely words, it does not look facts up. A 4B model holds far fewer facts than a big one and fills gaps with confident guesses.</li>
+            <li>CLICK 4: the banner is the cue to switch to the workshop page.</li>
+            <li>DEMO: with Step 2 published, ask "Who won the 2024 Champions League final, and where was it played?". Qwen usually names the Stade de France and often Manchester City. It was Wembley, Real Madrid 2-0 Borussia Dortmund.</li>
+            <li>DEMO: in Ask Qwen, change the system prompt to "You are a grumpy pirate. Answer in one short sentence.", publish, and ask "Why is the sky blue?" again.</li>
+            <li>Advice: give small models narrow jobs, give them the facts in the prompt, and check what matters. Step 3 does exactly that.</li>
+        </ul>
+    </aside>
+</section>

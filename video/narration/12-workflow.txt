@@ -12,10 +12,10 @@ And the reply is Qwen's answer.
 
 The action path.
 
-Kev picks create todo.
+Kev picks create to do.
 
 Qwen extracts the title.
 
-The todo API creates the task.
+The to do API creates the task.
 
 And the reply says the task is created. Notice that on the action path, the reply comes from n8n itself, not from a model.

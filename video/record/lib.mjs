@@ -145,6 +145,10 @@ export class Recorder {
     fs.mkdirSync(CLIPS_DIR, { recursive: true });
     const out = path.join(CLIPS_DIR, `${this.name}.mp4`);
     encode(this.frames, end, out, this.dir);
+    // Paragraph start times, in seconds from the first frame of the clip.
+    const offset = this.frames[0].t - this.startedAt;
+    const cues = (this.cues ?? [0]).map((c) => Math.max(c - offset, 0).toFixed(3));
+    fs.writeFileSync(path.join(CLIPS_DIR, `${this.name}.cues`), cues.join("\n") + "\n");
     fs.rmSync(this.dir, { recursive: true, force: true });
     return out;
   }
@@ -159,14 +163,16 @@ export function encode(frames, end, out, workDir) {
     const next = i + 1 < frames.length ? frames[i + 1].t : end;
     lines.push(`file '${frame.file}'`, `duration ${Math.max(next - frame.t, 0.001).toFixed(4)}`);
   });
-  lines.push(`file '${frames.at(-1).file}'`);
+  // ffmpeg needs the last file twice; newer versions also give the repeat a
+  // duration, so keep it to one frame and cut the output at the end.
+  lines.push(`file '${frames.at(-1).file}'`, `duration ${(1 / FPS).toFixed(4)}`);
   const list = path.join(workDir, "frames.txt");
   fs.writeFileSync(list, lines.join("\n"));
   execFileSync("ffmpeg", [
     "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", list,
     "-vf", `scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2:color=white,fps=${FPS},format=yuv420p`,
     "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-tune", "stillimage",
-    "-movflags", "+faststart", out,
+    "-t", (end - start).toFixed(3), "-movflags", "+faststart", out,
   ]);
   console.log(`wrote ${path.relative(VIDEO_DIR, out)} (${(end - start).toFixed(1)}s)`);
 }
@@ -197,36 +203,47 @@ export async function type(page, text, delay = 45) {
   await page.keyboard.type(text, { delay });
 }
 
-// Narration paragraphs (blank-line separated) pace each clip: paragraph i
-// starts at the sum of the estimated durations of the paragraphs before it.
+// Narration paragraphs (blank-line separated) pace each clip. Paragraph i is
+// due once the spoken paragraphs before it have finished, measured from the
+// files video/voice.sh writes. Without them, durations are estimated.
+export const AUDIO_DIR = path.join(VIDEO_DIR, "audio");
 export const WORDS_PER_SECOND = Number(process.env.WORDS_PER_SECOND || 2.7);
-export const PARAGRAPH_GAP = Number(process.env.PARAGRAPH_GAP || 0.6);
+export const PARAGRAPH_GAP = Number(process.env.PARAGRAPH_GAP || 0.5);
 
 export function narration(name) {
   const file = path.join(VIDEO_DIR, "narration", `${name}.txt`);
   return fs.readFileSync(file, "utf8").trim().split(/\n\s*\n/).map((p) => p.trim());
 }
 
-export function paragraphStarts(name) {
-  const starts = [];
-  let t = 0;
-  for (const paragraph of narration(name)) {
-    starts.push(t);
-    t += paragraph.split(/\s+/).length / WORDS_PER_SECOND + PARAGRAPH_GAP;
-  }
-  starts.push(t);
-  return starts;
+function paragraphDurations(name) {
+  return narration(name).map((paragraph, i) => {
+    const file = path.join(AUDIO_DIR, name, `${String(i + 1).padStart(2, "0")}.wav`);
+    if (!fs.existsSync(file)) return paragraph.split(/\s+/).length / WORDS_PER_SECOND;
+    const seconds = execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]);
+    return Number(String(seconds).trim());
+  });
 }
 
 Recorder.prototype.elapsed = function () {
   return (this.pausedAt ?? this.now()) - this.startedAt - this.cut;
 };
 
-// Waits until narration paragraph `index` is due. Index past the end waits for
-// the end of the narration.
+// Waits until narration paragraph `index` can start: no earlier than its
+// planned time, and never before the previous paragraph has been spoken. The
+// moment it starts is kept as a cue, so combine.sh can lay each paragraph on
+// the exact moment its action begins. Index past the end waits for the end of
+// the narration.
 Recorder.prototype.until = async function (index) {
-  const starts = (this.starts ??= paragraphStarts(this.name));
-  const due = starts[Math.min(index, starts.length - 1)];
+  this.durations ??= paragraphDurations(this.name);
+  this.cues ??= [0];
+  const n = this.durations.length;
+  const i = Math.min(index, n);
+  const last = this.cues.length - 1;
+  // Paragraphs skipped by the scene start right after the one before.
+  for (let k = last + 1; k < i; k++) this.cues[k] = this.cues[k - 1] + this.durations[k - 1] + PARAGRAPH_GAP;
+  const prev = i - 1;
+  const due = prev < 0 ? 0 : this.cues[prev] + this.durations[prev] + PARAGRAPH_GAP;
   const wait = due - this.elapsed();
   if (wait > 0) await sleep(wait * 1000);
+  if (i < n && this.cues[i] === undefined) this.cues[i] = this.elapsed();
 };
