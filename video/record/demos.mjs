@@ -106,6 +106,8 @@ async function send(rec, { example, text }) {
   await sleep(500);
   await click(page, page.locator("#send"));
   await rec.trim(replies.nth(before).waitFor({ timeout: 600_000 }), 2);
+  // A failed request would put an error on screen; that take is unusable.
+  if (await page.locator("#log .error").count()) throw new Error("The workshop page showed a failed request.");
   await sleep(600);
 }
 
