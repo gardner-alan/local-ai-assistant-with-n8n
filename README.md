@@ -2,6 +2,10 @@
 
 A workshop that builds a local assistant with n8n, Ollama and a small todo API. Everything runs on your machine.
 
+## Watch the workshop
+
+[`video/workshop.mp4`](video/workshop.mp4) is a narrated recording of the whole workshop, about 19 minutes long: the slides, the setup script, every n8n step with each node's JSON, and the optional audio step. Watch it before the session, or instead of following along live.
+
 ## Requirements
 
 - Docker (with Compose)
@@ -54,4 +58,5 @@ On Windows, use `.\scripts\teardown.ps1`, with `-Reset` or `-All`.
 | `todo/` | The todo API |
 | `audio/` | Optional Whisper and Pocket TTS servers, run outside Docker |
 | `presentation/` | The slide deck. Run `python3 presentation/serve.py` and open http://127.0.0.1:8000 |
+| `video/` | The workshop video, and the clips, narration and scripts that build it |
 | `compose.yaml` | The Docker services: n8n, todo and the workshop page |

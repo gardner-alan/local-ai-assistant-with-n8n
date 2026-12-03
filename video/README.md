@@ -2,6 +2,8 @@
 
 A narrated video of the workshop: the slides, plus live demos of the setup script, the n8n setup, each workflow step and the workshop page.
 
+The finished video is [`workshop.mp4`](workshop.mp4). The rest of this page explains how to build it again.
+
 The video is split into scenes. Each scene has a silent clip in `clips/`, a narration script in `narration/` with the same name, and a `.cues` file that says when each narration paragraph starts in the clip. `voice.sh` speaks the scripts, and `combine.sh` joins everything into one MP4.
 
 ## Make the video
@@ -17,7 +19,7 @@ The video is split into scenes. Each scene has a silent clip in `clips/`, a narr
 3. Join the clips and the audio:
 
    ```sh
-   video/combine.sh            # reads video/audio/, writes video/workshop.mp4
+   video/combine.sh            # reads video/audio/, writes video/workshop.mp4 (replaces the checked-in video)
    video/combine.sh my-audio out.mp4
    ```
 
