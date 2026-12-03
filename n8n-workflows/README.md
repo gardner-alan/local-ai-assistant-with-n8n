@@ -14,9 +14,16 @@ Premade workflows for the workshop, for n8n 2.47.7 (the version pinned in `compo
 2. Pick one of the files above.
 3. Publish the workflow.
 
-Steps 2 and 3 listen on the same webhook path, `/webhook/workshop`. Publish only one of them at a time. Step 4 uses its own path, `/webhook/workshop-audio`, and needs the speech servers (see the main README).
+Each step listens on its own webhook path, so all of them can stay published:
 
-In the workshop page, use the webhook path `/webhook/workshop`.
+| Step | Webhook path for the workshop page |
+| --- | --- |
+| Step 1 (built by hand) | `/webhook/workshop-1` |
+| Step 2 | `/webhook/workshop-2` |
+| Step 3 | `/webhook/workshop-3` |
+| Step 4 | `/webhook/workshop-audio`, not from the page (see below) |
+
+Step 4 needs the speech servers (see the main README).
 
 ## Addresses used
 

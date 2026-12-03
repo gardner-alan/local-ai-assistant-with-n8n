@@ -1,9 +1,11 @@
-Create another workflow, and import the Step 3 file the same way. This time there are two paths.
+Create another workflow, and import the Step 3 file the same way. It listens on workshop dash 3, and this time there are two paths through it.
 
-Ask Kev sends your message to Kev, with one question: does the user want to add something to their todo list? Kev answers with a choice: create todo, or other.
+Ask Kev posts your message to Kev's System One API. Open its body in the full editor. The state is the user's message. Then there's one question, called route. It's a choice, with instructions, and a short description of each option: create to do, or other.
 
-The If node checks Kev's choice. When it's create todo, the top branch runs.
+The If node checks Kev's choice. When it's create to do, the top branch runs.
 
-Qwen extracts the task title as JSON, n8n posts it to the todo API, and the reply confirms that the task was created.
+Qwen extracts the task has its own body, with its own system prompt: extract the task, and reply with JSON only. The format field is a JSON schema. It makes Qwen reply with an object that has a title, so the next node can rely on it.
+
+Create the task posts that title to the to do API, at to do, port 8000. Then the reply confirms that the task was created.
 
 Otherwise, the bottom branch runs. That's Step 2 again: Qwen answers the question.

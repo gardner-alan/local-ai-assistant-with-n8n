@@ -1,0 +1,5 @@
+First, a question with an answer we can check: who won the 2024 Champions League final, and where was it played?
+
+It sounds sure of itself, but the details are wrong. The final was at Wembley, in London, and Real Madrid beat Borussia Dortmund. Qwen has no way to look this up, so it guessed, and the guess reads just like a fact.
+
+So with small models, give them narrow jobs, give them the facts they need in the prompt, and check anything that matters. That's how Step 3 uses them.

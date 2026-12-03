@@ -1,5 +1,5 @@
-Every production run is saved. Open the workflow's Executions tab to see them.
+When a reply looks wrong, the Executions tab is the place to start. Here's the plain question we asked in Step 3.
 
-Pick one to see the path it took. The nodes that ran are marked in green.
+The nodes that ran are marked in green. This time it's the bottom branch: Kev chose other, and Qwen answered. If a node fails, it's marked in red instead.
 
-Open a node to see its input and output. Here, Ask Kev's output shows the choice it made: create todo.
+Open Ask Kev, and switch the output to JSON, to see the choice it made and how sure it was. If Kev sent a message down the wrong path, this is where you'll see it.

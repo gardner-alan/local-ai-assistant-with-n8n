@@ -2,8 +2,8 @@ Here is the startup script running. First, it checks that Docker and Ollama are 
 
 Next, it gets the two models, and creates a workshop version of Kev with a smaller context window. They're already downloaded here, so it moves straight on.
 
-Then Docker Compose starts three containers: n8n, the todo API, and the workshop page. The script also checks that n8n can reach Ollama on the host.
+Then Docker Compose starts three containers: n8n, the to do API, and the workshop page. The script also checks that n8n can reach Ollama on the host.
 
 If uv is installed, it adds speech too: Whisper for speech to text, and Pocket TTS for text to speech. Without uv, it skips this step and carries on.
 
-When it's done, it prints the addresses. The workshop page is on port 18081, and n8n is on port 18080. Inside n8n, you reach Ollama at host dot docker dot internal, and the todo API at todo, port 8000.
+When it's done, it prints the addresses. The workshop page is on port 18081, and n8n is on port 18080. Inside n8n, you reach Ollama at host dot docker dot internal, and the to do API at to do, port 8000.

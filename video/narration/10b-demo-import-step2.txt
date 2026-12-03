@@ -1,9 +1,9 @@
-Steps 1, 2 and 3 all listen on the same webhook path, so only one of them can be published at a time. Open the publish menu, and unpublish Step 1.
+Create a new workflow, open its menu, and import the Step 2 file from the n8n-workflows folder.
 
-Now create a new workflow, open its menu, and import the Step 2 file from the n8n-workflows folder.
+It has three nodes. The Webhook is the front door, just like in Step 1, but on its own path: workshop dash 2. It receives the message from the page, and hands it on as JSON.
 
-It has three nodes. The Webhook is the same as in Step 1.
+Ask Qwen is an HTTP Request node. It posts to Ollama's chat API, at host dot docker dot internal, port 11434.
 
-Ask Qwen is an HTTP request to Ollama's chat API, at host dot docker dot internal, port 11434. It sends a short system prompt and your message to the Qwen model.
+Open the body in the full editor. It's plain JSON. The model field picks Qwen. Stream false asks for the whole answer in one go. And messages holds the conversation: first a system prompt, with our instructions, then the user's message. That's an expression in double curly braces, filled in from the webhook when the workflow runs.
 
-And Reply returns the model's answer in the reply field.
+Reply is a Respond to Webhook node. It sends Qwen's answer back to the page, in the reply field.

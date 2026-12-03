@@ -1,0 +1,11 @@
+Now let's follow the task request through its execution, one node at a time. Open the Executions tab, and pick the run that created the task.
+
+Ask Kev. Switch the output to JSON. Here's Kev's answer: the choice is create to do, with a probability for each option, and a confidence score. The If node only reads the choice.
+
+The If node passes the item on, unchanged, down its true branch. The other branch never ran.
+
+Qwen extracts the task. In the output, message dot content holds a small piece of JSON with the title, exactly the shape the schema asked for.
+
+Create the task. The to do API replies with the new task: its id, its title, and whether it's completed.
+
+And Reply: task created takes that title, and turns it into the message you saw on the page.

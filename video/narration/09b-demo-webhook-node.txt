@@ -2,6 +2,6 @@ First, give the workflow a name, so it's easy to find later.
 
 Then add the first step. Search for Webhook, and pick it.
 
-Set the HTTP method to POST, and the path to workshop.
+Set the HTTP method to POST, and the path to workshop dash 1. Each step gets its own path, so they can all stay published.
 
 Under Respond, choose Using Respond to Webhook Node. That lets a later node decide what the reply is.

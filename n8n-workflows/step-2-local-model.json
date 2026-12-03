@@ -4,7 +4,7 @@
     {
       "parameters": {
         "httpMethod": "POST",
-        "path": "workshop",
+        "path": "workshop-2",
         "responseMode": "responseNode",
         "options": {}
       },
@@ -16,7 +16,7 @@
         0,
         0
       ],
-      "webhookId": "workshop-webhook"
+      "webhookId": "workshop-2-webhook"
     },
     {
       "parameters": {
@@ -24,7 +24,7 @@
         "url": "http://host.docker.internal:11434/api/chat",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: \"qwen3:4b-instruct-2507-q4_K_M\", stream: false, messages: [{ role: \"system\", content: \"You are a helpful, concise assistant. Answer in plain text.\" }, { role: \"user\", content: $('Webhook').item.json.body.text }] }) }}",
+        "jsonBody": "={\n  \"model\": \"qwen3:4b-instruct-2507-q4_K_M\",\n  \"stream\": false,\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are a helpful, concise assistant. Answer in plain text.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": {{ JSON.stringify($('Webhook').item.json.body.text) }}\n    }\n  ]\n}",
         "options": {
           "timeout": 300000
         }

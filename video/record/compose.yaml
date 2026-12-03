@@ -1,0 +1,15 @@
+# A throwaway copy of the workshop stack for recording demos, so recording
+# never touches your own n8n. It has its own volumes and ports, and shares
+# Ollama and the speech services on the host. From the repository root:
+#
+#   docker compose -p workshop-recording -f compose.yaml -f video/record/compose.yaml up -d --wait
+#   docker compose -p workshop-recording down --volumes
+#
+# n8n still shows port 18080 in webhook URLs, to match the workshop.
+services:
+  n8n:
+    ports: !override
+      - "127.0.0.1:28080:5678"
+  workshop:
+    ports: !override
+      - "127.0.0.1:28081:80"

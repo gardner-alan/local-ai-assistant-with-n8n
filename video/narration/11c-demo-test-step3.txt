@@ -1,6 +1,6 @@
-Unpublish Step 2, then publish Step 3.
+Publish Step 3. On the workshop page, change the path to slash webhook slash workshop dash 3.
 
-On the workshop page, pick the third example: add a task to water the plants. Kev picks create todo, Qwen extracts the title, and n8n creates the task.
+Pick the third example: add a task to water the plants. Kev picks create to do, Qwen extracts the title, and n8n creates the task.
 
 The reply confirms it, and the task appears in the list.
 

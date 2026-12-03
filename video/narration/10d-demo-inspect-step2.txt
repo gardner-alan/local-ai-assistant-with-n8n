@@ -1,0 +1,9 @@
+Let's look inside that run. Back in n8n, open the workflow's Executions tab. Every production run is saved here, with the data that passed through each node.
+
+Open the Webhook node, and switch the output to JSON. This is exactly what the page sent: some headers, and a body with a text field holding our question.
+
+Next, Ask Qwen. On the left is its input: the webhook's JSON. Open the request body in the full editor. In the middle is the template, and on the right is the result: the exact JSON that went to Ollama, with our question filled in as the user message.
+
+Close it, and switch the output to JSON. Ollama answers in JSON too. The answer itself is in message dot content. There are also timings, and the eval count: how many tokens Qwen generated. A token is a small piece of a word.
+
+Finally, Reply. Its input is Qwen's output, and it picks out message dot content as the reply for the page.
