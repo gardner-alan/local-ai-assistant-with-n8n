@@ -1,0 +1,1 @@
+To try it, send a WAV file with curl. The response holds the transcript, the text reply, and the spoken reply as base64 audio.

@@ -1,0 +1,3 @@
+Publish it, then go back to the workshop page.
+
+Pick the second example: why is the sky blue? The first reply is slow while the model loads, so we've trimmed the wait. And there's the answer, written by a model running on this machine.

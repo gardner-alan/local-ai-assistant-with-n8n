@@ -1,0 +1,11 @@
+Here's how the pieces fit together. Think of this as a map. The next slides fill it in.
+
+The web page sends your text.
+
+n8n receives it and runs the workflow.
+
+Kev decides whether the message is an action or not.
+
+Qwen either answers the question, or extracts the details of the task.
+
+And the todo API stores the task. The flow isn't strictly left to right. The recap later on shows the two paths.

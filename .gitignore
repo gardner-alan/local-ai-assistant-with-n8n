@@ -2,3 +2,7 @@
 __pycache__/
 audio/.venv/
 audio/.run/
+video/audio/
+video/workshop.mp4
+video/record/node_modules/
+video/record/failure.png

@@ -1,0 +1,9 @@
+This is the workshop page. On the left is the chat, with an example message for each step of the workshop. On the right is the task list, folded away for now.
+
+Start with: Hello, n8n. The message goes to an n8n webhook, and Qwen replies, with a polite note that it isn't n8n itself.
+
+Now a real question: why is the sky blue? The first reply can take a while as the model loads, so we've trimmed the wait. The answer comes from Qwen, running locally through Ollama.
+
+Finally: add a task to water the plants. This time, the assistant doesn't just answer. It creates a task, and a dot on the menu button says the list has changed.
+
+Open the list to see the new task. You can tick it off, or delete it, right here.

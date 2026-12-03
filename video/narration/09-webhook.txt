@@ -1,0 +1,7 @@
+Step 1: make the webhook reply.
+
+A message arrives at a webhook.
+
+And the workflow returns a reply.
+
+Let's build it in n8n.

@@ -1,0 +1,11 @@
+Step 3: turn a request into an action. This is the key idea of the session. Kev decides first. If the message isn't an action, Qwen answers, just like in Step 2.
+
+Decide. Kev spots an action, such as create todo.
+
+Extract. Qwen pulls out the task title.
+
+Act. n8n calls the todo API.
+
+Confirm. The reply says the task has been created.
+
+Let's import the Step 3 workflow.

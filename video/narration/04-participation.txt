@@ -1,0 +1,5 @@
+There are two ways to take part today.
+
+You can watch. Follow the demo on screen, with no setup needed.
+
+Or you can follow along, and run everything on your own machine. Setup is next. It includes a large download, so start it as early as you can.

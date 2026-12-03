@@ -1,0 +1,9 @@
+Step 2: add a local model.
+
+The message reaches n8n, just like before.
+
+This time, Qwen answers, through Ollama.
+
+And the reply goes back to the page.
+
+For this step, we import a ready-made workflow and walk through it.

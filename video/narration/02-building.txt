@@ -1,0 +1,7 @@
+Here is what we are building: a local assistant that chats with you and manages a todo list.
+
+First, you send a message from a web page.
+
+Second, a local model reads it and answers.
+
+Third, when you ask for something to be done, the request becomes a task on your list. And none of this leaves your machine.

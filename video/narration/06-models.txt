@@ -1,0 +1,7 @@
+We use two local models, and Ollama serves both of them.
+
+Qwen3 4B Instruct is the assistant model. It does the talking: it answers questions and extracts task details. It's small enough to run on a laptop.
+
+Kev is tiny, at 0.8 billion parameters, and fast. It doesn't write replies. It makes decisions, such as whether a message is asking for an action.
+
+And why local? Nothing leaves your machine, there's no API key, and there's no cost. One key point: Kev never replies to the user. Only Qwen, or n8n itself, does.
