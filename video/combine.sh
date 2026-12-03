@@ -27,6 +27,7 @@ find_audio() {
   for ext in wav mp3 m4a flac ogg opus aac; do
     [ -f "$audio_dir/$1.$ext" ] && { echo "$audio_dir/$1.$ext"; return; }
   done
+  return 0 # no audio for this scene is fine
 }
 
 : >"$work/list.txt"

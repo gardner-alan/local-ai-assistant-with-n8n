@@ -19,15 +19,16 @@ ffmpeg -nostdin -loglevel error -y -f lavfi -i anullsrc=r=24000:cl=mono -t "$pau
 for script in narration/*.txt; do
   name=$(basename "$script" .txt)
   : >"$work/list.txt"
-  i=0
-  # Paragraphs are separated by blank lines.
-  while IFS= read -r -d $'\0' paragraph; do
-    [ -n "$paragraph" ] || continue
-    i=$((i + 1))
-    curl -fsS -o "$work/raw.wav" -F "text=$paragraph" "$tts"
-    ffmpeg -nostdin -loglevel error -y -i "$work/raw.wav" -ar 24000 -ac 1 "$work/$i.wav"
-    printf "file '%s'\nfile '%s'\n" "$work/$i.wav" "$work/pause.wav" >>"$work/list.txt"
-  done < <(awk 'BEGIN { RS = ""; ORS = "\0" } { gsub(/\n/, " "); print }' "$script")
+  rm -f "$work"/p*.txt
+  # Paragraphs are separated by blank lines. Write each to its own file.
+  awk -v dir="$work" 'BEGIN { RS = "" } {
+    gsub(/\n/, " "); file = sprintf("%s/p%03d.txt", dir, NR); print > file; close(file)
+  }' "$script"
+  for paragraph in "$work"/p*.txt; do
+    curl -fsS -o "$work/raw.wav" --form-string "text=$(cat "$paragraph")" "$tts"
+    ffmpeg -nostdin -loglevel error -y -i "$work/raw.wav" -ar 24000 -ac 1 "$paragraph.wav"
+    printf "file '%s'\nfile '%s'\n" "$paragraph.wav" "$work/pause.wav" >>"$work/list.txt"
+  done
   ffmpeg -nostdin -loglevel error -y -f concat -safe 0 -i "$work/list.txt" "$audio_dir/$name.wav"
   echo "Wrote $audio_dir/$name.wav"
 done
